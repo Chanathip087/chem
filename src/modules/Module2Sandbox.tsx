@@ -87,6 +87,11 @@ export const Module2Sandbox: React.FC = () => {
     return () => setLivePh(null);
   }, [equilibrium.pH, setLivePh]);
 
+  // Reset litmus paper when switching to a different chemical so user tests the new solution fresh
+  useEffect(() => {
+    setLitmusDipSeq(0);
+  }, [chemicalId]);
+
   const handleSelectCategory = (cat: ChemicalCategory) => {
     setCategory(cat);
     const firstInCat = CHEMICALS.find((c) => c.category === cat);

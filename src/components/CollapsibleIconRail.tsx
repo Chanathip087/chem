@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
@@ -46,6 +46,41 @@ export const CollapsibleIconRail: React.FC<CollapsibleIconRailProps> = ({
     activePanelId !== null
       ? items.find((item) => item.id === activePanelId && item.opensPanel !== false) ?? null
       : null;
+
+  const isOpen = activeItem !== null;
+  const [renderedItem, setRenderedItem] = useState<IconRailItem | null>(activeItem);
+  const [isContentEntering, setIsContentEntering] = useState(false);
+  const prevActiveIdRef = useRef<string | null>(activeItem?.id ?? null);
+
+  useLayoutEffect(() => {
+    const nextId = activeItem?.id ?? null;
+    const prevId = prevActiveIdRef.current;
+
+    if (activeItem) {
+      setRenderedItem(activeItem);
+    }
+
+    if (prevId !== null && nextId !== null && prevId !== nextId) {
+      setIsContentEntering(true);
+      if (panelRef.current) {
+        panelRef.current.scrollTop = 0;
+      }
+      let rafInner = 0;
+      const rafOuter = window.requestAnimationFrame(() => {
+        rafInner = window.requestAnimationFrame(() => {
+          setIsContentEntering(false);
+        });
+      });
+      prevActiveIdRef.current = nextId;
+      return () => {
+        window.cancelAnimationFrame(rafOuter);
+        window.cancelAnimationFrame(rafInner);
+      };
+    }
+
+    setIsContentEntering(false);
+    prevActiveIdRef.current = nextId;
+  }, [activeItem]);
 
   useEffect(() => {
     if (activePanelId === null) {
@@ -108,34 +143,56 @@ export const CollapsibleIconRail: React.FC<CollapsibleIconRailProps> = ({
 
   return (
     <>
-      {activeItem && (
-        <aside
-          ref={panelRef}
-          aria-label={activeItem.label}
-          className="absolute right-[76px] top-1/2 -translate-y-1/2 z-20 w-[340px] max-w-[calc(100vw-88px)] max-h-[min(82vh,calc(100%-24px))] overflow-y-auto rounded-2xl bg-white/95 backdrop-blur-xl border border-[#E2DFD5] shadow-xl flex flex-col pointer-events-auto"
-        >
-          <div className="sticky top-0 z-10 bg-white/95 backdrop-blur-md border-b border-[#E2DFD5] px-4 py-3 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 min-w-0">
-              <span
-                className="w-2 h-2 rounded-full shrink-0 transition-colors duration-300"
-                style={{ backgroundColor: 'var(--accent-color)' }}
-              />
-              <h2 className="text-xs sm:text-sm font-bold text-[#1C1917] leading-snug truncate">
-                {activeItem.label}
-              </h2>
+      <aside
+        ref={panelRef}
+        aria-label={renderedItem?.label ?? 'แผงควบคุม'}
+        aria-hidden={!isOpen}
+        className={`absolute right-[76px] top-1/2 -translate-y-1/2 z-20 w-[340px] max-w-[calc(100vw-88px)] max-h-[min(82vh,calc(100%-24px))] overflow-y-auto rounded-2xl bg-white/95 backdrop-blur-xl border border-[#E2DFD5] shadow-xl flex flex-col origin-right transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${
+          isOpen
+            ? 'opacity-100 translate-x-0 scale-100 pointer-events-auto'
+            : 'opacity-0 translate-x-6 scale-[0.97] pointer-events-none'
+        }`}
+      >
+        {renderedItem && (
+          <>
+            <div className="sticky top-0 z-10 bg-white/95 backdrop-blur-md border-b border-[#E2DFD5] px-4 py-3 flex items-center justify-between gap-2">
+              <div
+                className={`flex items-center gap-2 min-w-0 ${
+                  isContentEntering
+                    ? 'opacity-0 translate-x-1 transition-none'
+                    : 'opacity-100 translate-x-0 transition-all duration-200 ease-out'
+                }`}
+              >
+                <span
+                  className="w-2 h-2 rounded-full shrink-0 transition-colors duration-200"
+                  style={{ backgroundColor: 'var(--accent-color)' }}
+                />
+                <h2 className="text-xs sm:text-sm font-bold text-[#1C1917] leading-snug truncate">
+                  {renderedItem.label}
+                </h2>
+              </div>
+              <button
+                type="button"
+                tabIndex={isOpen ? 0 : -1}
+                onClick={() => onChangePanel(null)}
+                aria-label="ปิดแผง"
+                className="p-1.5 rounded-lg text-[#57534E] hover:text-[#1C1917] hover:bg-[#F4F3EE] transition-colors duration-200 shrink-0"
+              >
+                <X className="w-4 h-4" />
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={() => onChangePanel(null)}
-              aria-label="ปิดแผง"
-              className="p-1.5 rounded-lg text-[#57534E] hover:text-[#1C1917] hover:bg-[#F4F3EE] transition-colors shrink-0"
+            <div
+              className={`p-4 space-y-3.5 ${
+                isContentEntering
+                  ? 'opacity-0 translate-y-1.5 transition-none'
+                  : 'opacity-100 translate-y-0 transition-all duration-200 ease-out'
+              }`}
             >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-          <div className="p-4 space-y-3.5">{renderPanelContent(activeItem.id)}</div>
-        </aside>
-      )}
+              {renderPanelContent(renderedItem.id)}
+            </div>
+          </>
+        )}
+      </aside>
 
       <div
         ref={railRef}
@@ -164,7 +221,7 @@ export const CollapsibleIconRail: React.FC<CollapsibleIconRailProps> = ({
               aria-label={item.label}
               aria-pressed={isActive}
               aria-expanded={item.opensPanel !== false ? activePanelId === item.id : undefined}
-              className={`group relative w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-300 border ${
+              className={`group relative w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-200 border active:scale-95 ${
                 isActive
                   ? 'shadow-sm'
                   : 'border-transparent text-[#57534E] hover:text-[#1C1917] hover:bg-[#F4F3EE]'
@@ -179,10 +236,17 @@ export const CollapsibleIconRail: React.FC<CollapsibleIconRailProps> = ({
                   : undefined
               }
             >
-              <Icon className="w-[18px] h-[18px]" />
+              <span
+                aria-hidden="true"
+                className={`pointer-events-none absolute -right-[5px] top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-full transition-all duration-200 ${
+                  isActive ? 'opacity-100 scale-y-100' : 'opacity-0 scale-y-0'
+                }`}
+                style={{ backgroundColor: 'var(--accent-color)' }}
+              />
+              <Icon className="w-[18px] h-[18px] transition-transform duration-200 group-hover:scale-105" />
               {item.badge !== undefined && (
                 <span
-                  className="absolute -top-1 -left-1 text-[9px] font-mono font-bold px-1 rounded-full text-white leading-tight shadow-sm transition-colors duration-300"
+                  className="absolute -top-1 -left-1 text-[9px] font-mono font-bold px-1 rounded-full text-white leading-tight shadow-sm transition-all duration-200"
                   style={{ backgroundColor: 'var(--accent-color)' }}
                 >
                   {item.badge}

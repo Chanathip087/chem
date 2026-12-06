@@ -19,6 +19,7 @@ interface SimNode extends GraphNodeData {
   y: number;
   vx: number;
   vy: number;
+  hoverLerp: number;
 }
 
 interface GraphEdge {
@@ -166,6 +167,7 @@ function createInitialNodes(): SimNode[] {
     y: n.initY,
     vx: 0,
     vy: 0,
+    hoverLerp: 0,
   }));
 }
 
@@ -343,6 +345,17 @@ export const FormulaGraphView: React.FC = () => {
 
     const stepPhysicsAndDraw = () => {
       rafId = requestAnimationFrame(stepPhysicsAndDraw);
+      const containerStyle = getComputedStyle(container);
+      const rootStyle = getComputedStyle(document.documentElement);
+      const accentColor =
+        containerStyle.getPropertyValue('--accent-color').trim() ||
+        rootStyle.getPropertyValue('--accent-color').trim() ||
+        '#0F766E';
+      const accentSoft =
+        containerStyle.getPropertyValue('--accent-soft').trim() ||
+        rootStyle.getPropertyValue('--accent-soft').trim() ||
+        'rgba(15, 118, 110, 0.14)';
+
       const nodes = nodesRef.current;
       const draggedId =
         dragStateRef.current.mode === 'node' ? dragStateRef.current.nodeId : null;
@@ -460,77 +473,106 @@ export const FormulaGraphView: React.FC = () => {
         ctx.lineTo(b.x, b.y);
 
         if (focusId === null) {
-          ctx.strokeStyle = 'rgba(59, 130, 246, 0.24)';
-          ctx.lineWidth = 1.15 / Math.sqrt(cam.scale);
+          ctx.strokeStyle = '#C8C3B8';
+          ctx.lineWidth = 1.25 / Math.sqrt(cam.scale);
         } else if (isConnectedToFocus) {
-          ctx.strokeStyle = 'rgba(96, 165, 250, 0.85)';
-          ctx.lineWidth = 1.85 / Math.sqrt(cam.scale);
+          ctx.strokeStyle = accentColor;
+          ctx.lineWidth = 2.0 / Math.sqrt(cam.scale);
         } else {
-          ctx.strokeStyle = 'rgba(30, 58, 95, 0.14)';
+          ctx.strokeStyle = 'rgba(200, 195, 184, 0.35)';
           ctx.lineWidth = 1.0 / Math.sqrt(cam.scale);
         }
         ctx.stroke();
       }
 
-      // Draw nodes and Thai labels
-      const labelFontSize = Math.max(9.5, Math.min(13, 11.5 / Math.pow(cam.scale, 0.18)));
-      ctx.font = `500 ${labelFontSize}px "Noto Sans Thai", "Inter", sans-serif`;
+      // Draw nodes and Thai labels (draw active hovered/selected nodes last so enlarged labels stay on top)
+      const baseLabelFontSize = Math.max(10.5, Math.min(13, 12 / Math.pow(cam.scale, 0.16)));
+      const activeLabelFontSize = baseLabelFontSize + 3.5;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
 
-      for (const node of nodes) {
-        const isHovered = hoveredIdRef.current === node.id;
-        const isSelected = selectedIdRef.current === node.id;
-        const isActive = isHovered || isSelected;
-        const isNeighbor = Boolean(focusNeighbors?.has(node.id));
-        const isDimmed = focusId !== null && !isActive && !isNeighbor;
+      const drawNode = (node: SimNode, isActive: boolean, isNeighbor: boolean, isDimmed: boolean) => {
+        const targetHover = isActive ? 1 : 0;
+        node.hoverLerp += (targetHover - node.hoverLerp) * 0.22;
+        if (Math.abs(targetHover - node.hoverLerp) < 0.005) {
+          node.hoverLerp = targetHover;
+        }
 
-        const baseRadius = node.isCore ? 5.5 : 4.0;
-        const radius = isActive ? baseRadius * 1.35 : baseRadius;
+        const baseRadius = node.isCore ? 6.0 : 4.5;
+        const radius = baseRadius * (1 + 0.38 * node.hoverLerp);
 
-        // Soft glow halo on hover/select
-        if (isActive) {
+        // Soft glow halo on hover/select or core node
+        if (node.hoverLerp > 0.02) {
+          ctx.save();
+          ctx.globalAlpha = 0.9 * node.hoverLerp;
           ctx.beginPath();
-          ctx.arc(node.x, node.y, radius + 8, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(96, 165, 250, 0.22)';
+          ctx.arc(node.x, node.y, radius + 7.5, 0, Math.PI * 2);
+          ctx.fillStyle = accentSoft;
           ctx.fill();
-
-          ctx.beginPath();
-          ctx.arc(node.x, node.y, radius + 3.5, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(96, 165, 250, 0.32)';
-          ctx.fill();
+          ctx.restore();
         } else if (node.isCore && !isDimmed) {
           ctx.beginPath();
-          ctx.arc(node.x, node.y, radius + 5, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(59, 130, 246, 0.16)';
+          ctx.arc(node.x, node.y, radius + 5.5, 0, Math.PI * 2);
+          ctx.fillStyle = accentSoft;
           ctx.fill();
         }
 
         // Core dot
         ctx.beginPath();
         ctx.arc(node.x, node.y, radius, 0, Math.PI * 2);
-        if (isActive) {
-          ctx.fillStyle = '#60A5FA';
-        } else if (isDimmed) {
-          ctx.fillStyle = 'rgba(30, 58, 95, 0.45)';
-        } else if (isNeighbor) {
-          ctx.fillStyle = '#60A5FA';
-        } else {
-          ctx.fillStyle = '#3B82F6';
-        }
+        ctx.fillStyle = isDimmed ? 'rgba(180, 174, 162, 0.5)' : accentColor;
         ctx.fill();
 
-        // Crisp Noto Sans Thai label underneath dot
-        if (isActive) {
-          ctx.fillStyle = '#F8FAFC';
-        } else if (isDimmed) {
-          ctx.fillStyle = 'rgba(148, 163, 184, 0.30)';
-        } else if (isNeighbor) {
-          ctx.fillStyle = '#DBEAFE';
-        } else {
-          ctx.fillStyle = 'rgba(203, 213, 225, 0.88)';
+        // Crisp white ring on active node for high contrast on warm cream canvas
+        if (node.hoverLerp > 0.05) {
+          ctx.beginPath();
+          ctx.arc(node.x, node.y, radius + 1.2, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(255, 255, 255, ${0.9 * node.hoverLerp})`;
+          ctx.lineWidth = 1.6 / Math.sqrt(cam.scale);
+          ctx.stroke();
         }
-        ctx.fillText(node.label, node.x, node.y + radius + 6);
+
+        // Crisp Noto Sans Thai label underneath dot (smoothly enlarges on hover/select)
+        const fontSize =
+          baseLabelFontSize + (activeLabelFontSize - baseLabelFontSize) * node.hoverLerp;
+        const fontWeight = node.hoverLerp > 0.35 ? 700 : isNeighbor ? 600 : 500;
+        ctx.font = `${fontWeight} ${fontSize.toFixed(2)}px "Noto Sans Thai", "Inter", sans-serif`;
+
+        const labelY = node.y + radius + 6 + node.hoverLerp * 1.5;
+
+        // Subtle cream halo behind active label so it reads crisply over any edge
+        if (node.hoverLerp > 0.1) {
+          ctx.save();
+          ctx.lineJoin = 'round';
+          ctx.lineWidth = 3.5 / Math.sqrt(cam.scale);
+          ctx.strokeStyle = `rgba(244, 243, 238, ${0.92 * node.hoverLerp})`;
+          ctx.strokeText(node.label, node.x, labelY);
+          ctx.restore();
+        }
+
+        const isHoveredOrSelected = isActive;
+        ctx.fillStyle = isHoveredOrSelected
+          ? accentColor
+          : isDimmed
+          ? 'rgba(87, 83, 78, 0.36)'
+          : '#1C1917';
+        ctx.fillText(node.label, node.x, labelY);
+      };
+
+      const activeNodesToDrawLast: SimNode[] = [];
+      for (const node of nodes) {
+        const isActive = hoveredIdRef.current === node.id || selectedIdRef.current === node.id;
+        if (isActive) {
+          activeNodesToDrawLast.push(node);
+          continue;
+        }
+        const isNeighbor = Boolean(focusNeighbors?.has(node.id));
+        const isDimmed = focusId !== null && !isNeighbor;
+        drawNode(node, false, isNeighbor, isDimmed);
+      }
+
+      for (const node of activeNodesToDrawLast) {
+        drawNode(node, true, false, false);
       }
 
       ctx.restore();
@@ -732,10 +774,11 @@ export const FormulaGraphView: React.FC = () => {
   return (
     <div
       ref={containerRef}
-      className="w-full h-full min-h-[420px] rounded-2xl overflow-hidden relative select-none border border-slate-800/80 shadow-xl"
+      className="w-full h-full min-h-[420px] rounded-2xl overflow-hidden relative select-none border border-[#E2DFD5] shadow-sm"
       style={{
-        background:
-          'radial-gradient(circle at 50% 45%, #1A2030 0%, #11141E 75%, #0C0F17 100%)',
+        backgroundColor: '#F4F3EE',
+        backgroundImage: 'radial-gradient(#D6D3C9 1.25px, transparent 1.25px)',
+        backgroundSize: '24px 24px',
       }}
     >
       {/* Pure 2D Interactive Force-Directed Canvas */}
@@ -753,25 +796,28 @@ export const FormulaGraphView: React.FC = () => {
 
       {/* Minimal Floating HUD — Top-Left Pill */}
       <div className="absolute top-3.5 left-3.5 z-10 pointer-events-none max-w-[calc(100%-150px)] sm:max-w-md">
-        <div className="bg-[#171B26]/85 backdrop-blur-md border border-slate-800/90 rounded-2xl px-3.5 py-2 shadow-lg">
+        <div className="bg-white/95 backdrop-blur-md border border-[#E2DFD5] text-[#1C1917] rounded-2xl px-3.5 py-2 shadow-sm">
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#60A5FA] shadow-[0_0_10px_rgba(96,165,250,0.85)] shrink-0" />
-            <span className="text-xs sm:text-sm font-bold text-slate-100 tracking-tight">
+            <span
+              className="w-2.5 h-2.5 rounded-full shrink-0 transition-colors duration-300"
+              style={{ backgroundColor: 'var(--accent-color)' }}
+            />
+            <span className="text-xs sm:text-sm font-bold text-[#1C1917] tracking-tight">
               กรด-เบส ม.5 · Graph View
             </span>
           </div>
-          <p className="text-[11px] text-slate-400 mt-0.5 leading-snug">
+          <p className="text-[11px] text-[#57534E] mt-0.5 leading-snug">
             ลากพื้นหลังเพื่อเลื่อน • ลากโหนดได้ • คลิกโหนดเพื่อเปิดโน้ต
           </p>
         </div>
       </div>
 
       {/* Minimal Floating HUD — Top-Right Zoom & Reset Pill */}
-      <div className="absolute top-3.5 right-3.5 z-10 flex items-center gap-1 bg-[#171B26]/85 backdrop-blur-md border border-slate-800/90 rounded-xl p-1 shadow-lg">
+      <div className="absolute top-3.5 right-3.5 z-10 flex items-center gap-1 bg-white/95 backdrop-blur-md border border-[#E2DFD5] text-[#1C1917] rounded-xl p-1 shadow-sm">
         <button
           type="button"
           onClick={() => zoomByFactor(1.22)}
-          className="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/90 transition-colors"
+          className="p-1.5 rounded-lg text-[#57534E] hover:text-[#1C1917] hover:bg-[#F4F3EE] transition-colors"
           title="ซูมเข้า"
           aria-label="ซูมเข้า"
         >
@@ -780,17 +826,18 @@ export const FormulaGraphView: React.FC = () => {
         <button
           type="button"
           onClick={() => zoomByFactor(1 / 1.22)}
-          className="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/90 transition-colors"
+          className="p-1.5 rounded-lg text-[#57534E] hover:text-[#1C1917] hover:bg-[#F4F3EE] transition-colors"
           title="ซูมออก"
           aria-label="ซูมออก"
         >
           <Minus className="w-4 h-4" />
         </button>
-        <div className="w-px h-4 bg-slate-800 mx-0.5" />
+        <div className="w-px h-4 bg-[#E2DFD5] mx-0.5" />
         <button
           type="button"
           onClick={handleReset}
-          className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-blue-300 hover:text-blue-200 hover:bg-slate-800/90 transition-colors whitespace-nowrap"
+          className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold hover:bg-[#F4F3EE] transition-colors whitespace-nowrap"
+          style={{ color: 'var(--accent-color)' }}
           title="รีเซ็ตมุมมองและฟิสิกส์"
         >
           <RotateCcw className="w-3.5 h-3.5" />
@@ -798,9 +845,9 @@ export const FormulaGraphView: React.FC = () => {
         </button>
       </div>
 
-      {/* Left Slide-Out Note Drawer (Obsidian Style) */}
+      {/* Left Slide-Out Note Drawer (Warm Editorial Lab) */}
       <aside
-        className={`absolute top-0 left-0 bottom-0 z-20 w-[88%] sm:w-96 bg-[#171B26]/95 backdrop-blur-xl border-r border-slate-800/90 shadow-2xl flex flex-col transition-transform duration-300 ease-out ${
+        className={`absolute top-0 left-0 bottom-0 z-20 w-[88%] sm:w-96 bg-white/95 backdrop-blur-xl border-r border-[#E2DFD5] text-[#1C1917] shadow-xl flex flex-col transition-transform duration-300 ease-out ${
           selectedNode ? 'translate-x-0' : '-translate-x-full pointer-events-none'
         }`}
         aria-hidden={!selectedNode}
@@ -808,17 +855,27 @@ export const FormulaGraphView: React.FC = () => {
         {selectedNode && (
           <>
             {/* 1. Drawer Header */}
-            <div className="px-5 py-4 border-b border-slate-800/80 flex items-center justify-between gap-2">
+            <div className="px-5 py-4 border-b border-[#E2DFD5] flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#60A5FA] shadow-[0_0_10px_rgba(96,165,250,0.85)] shrink-0" />
-                <span className="text-xs font-semibold text-blue-300 bg-blue-950/60 border border-blue-500/30 px-2.5 py-0.5 rounded-full truncate">
+                <span
+                  className="w-2.5 h-2.5 rounded-full shrink-0 transition-colors duration-300"
+                  style={{ backgroundColor: 'var(--accent-color)' }}
+                />
+                <span
+                  className="text-xs font-semibold border px-2.5 py-0.5 rounded-full truncate"
+                  style={{
+                    backgroundColor: 'var(--accent-soft)',
+                    borderColor: 'var(--accent-color)',
+                    color: 'var(--accent-color)',
+                  }}
+                >
                   {selectedNode.category}
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedNodeId(null)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors shrink-0"
+                className="p-1.5 rounded-lg text-[#57534E] hover:text-[#1C1917] hover:bg-[#F4F3EE] transition-colors shrink-0"
                 aria-label="ปิดโน้ต"
               >
                 <X className="w-4 h-4" />
@@ -829,56 +886,75 @@ export const FormulaGraphView: React.FC = () => {
             <div className="flex-1 overflow-y-auto p-5 space-y-5">
               {/* 2. Topic Title & Subtitle */}
               <div>
-                <h2 className="text-xl font-bold text-slate-50 leading-snug">
+                <h2 className="text-xl font-bold text-[#1C1917] leading-snug">
                   {selectedNode.label}
                 </h2>
-                <p className="text-xs text-slate-400 mt-1">
+                <p className="text-xs text-[#57534E] mt-1">
                   โน้ตสรุปหัวข้อ • เคมี ม.5 (สสวท.)
                 </p>
               </div>
 
               {/* 3. Equation Box */}
-              <div className="bg-[#11141F] border border-slate-800 rounded-xl p-4 text-center">
-                <div className="font-mono text-sm sm:text-base font-semibold text-blue-300 break-words leading-relaxed">
+              <div className="bg-[#ECEAE2]/75 border border-[#E2DFD5] rounded-xl p-4 text-center">
+                <div
+                  className="font-mono text-sm sm:text-base font-semibold break-words leading-relaxed"
+                  style={{ color: 'var(--accent-color)' }}
+                >
                   <SciText text={selectedNode.formula} />
                 </div>
               </div>
 
               {/* 4. Core Concept Summary */}
               <div className="space-y-1.5">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-[#57534E]">
                   สรุปแนวคิดหลัก
                 </h3>
-                <p className="text-sm text-slate-200 leading-relaxed">
+                <p className="text-sm text-[#1C1917] leading-relaxed">
                   <SciText text={selectedNode.summary} />
                 </p>
               </div>
 
               {/* 5. Exam Tip Callout */}
-              <div className="bg-blue-950/40 border border-blue-500/25 rounded-xl p-4 space-y-1.5">
-                <h3 className="text-xs font-bold text-blue-300">จุดเน้นข้อสอบ</h3>
-                <p className="text-xs sm:text-sm text-slate-200/95 leading-relaxed">
+              <div
+                className="rounded-xl p-4 space-y-1.5 border"
+                style={{
+                  backgroundColor: 'var(--accent-soft)',
+                  borderColor: 'var(--accent-color)',
+                }}
+              >
+                <h3
+                  className="text-xs font-bold"
+                  style={{ color: 'var(--accent-color)' }}
+                >
+                  จุดเน้นข้อสอบ
+                </h3>
+                <p className="text-xs sm:text-sm text-[#1C1917] leading-relaxed">
                   <SciText text={selectedNode.examTip} />
                 </p>
               </div>
 
               {/* 6. Backlinks */}
               <div className="space-y-2.5 pt-1">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-[#57534E]">
                   ลิงก์ที่เชื่อมโยง ({connectedNodes.length})
                 </h3>
-                <div className="flex flex-wrap gap-2">
+                <ul className="space-y-1.5">
                   {connectedNodes.map((neighbor) => (
-                    <button
-                      key={neighbor.id}
-                      type="button"
-                      onClick={() => handleSelectBacklink(neighbor.id)}
-                      className="px-3 py-1.5 rounded-lg bg-[#11141F] hover:bg-blue-950/70 border border-slate-800 hover:border-blue-500/40 text-xs font-medium text-blue-300 hover:text-blue-200 transition-colors"
-                    >
-                      [[{neighbor.label}]]
-                    </button>
+                    <li key={neighbor.id}>
+                      <button
+                        type="button"
+                        onClick={() => handleSelectBacklink(neighbor.id)}
+                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg bg-[#F4F3EE]/80 hover:bg-[#ECEAE2] border border-[#E2DFD5] text-left text-xs font-medium text-[#1C1917] transition-colors"
+                      >
+                        <span
+                          className="w-1.5 h-1.5 rounded-full shrink-0"
+                          style={{ backgroundColor: 'var(--accent-color)' }}
+                        />
+                        <span className="leading-snug">{neighbor.label}</span>
+                      </button>
+                    </li>
                   ))}
-                </div>
+                </ul>
               </div>
             </div>
           </>

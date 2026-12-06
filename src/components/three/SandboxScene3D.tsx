@@ -132,6 +132,7 @@ export const SandboxScene3D: React.FC<SandboxScene3DProps> = ({
   const meterTexRef = useRef<THREE.CanvasTexture | null>(null);
   const rebuildParticlesRef = useRef<(() => void) | null>(null);
   const triggerDipAnimRef = useRef<(() => void) | null>(null);
+  const resetLitmusRef = useRef<(() => void) | null>(null);
   const spawnDropBurstRef = useRef<((type: 'acid' | 'base') => void) | null>(null);
   const resetCamFnRef = useRef<(() => void) | null>(null);
 
@@ -155,10 +156,12 @@ export const SandboxScene3D: React.FC<SandboxScene3DProps> = ({
     equilibrium.particleProfile.spectatorCount,
   ]);
 
-  // Trigger Litmus strip dip animation
+  // Trigger or reset Litmus strip dip animation
   useEffect(() => {
     if (litmusDipSeq > 0) {
       triggerDipAnimRef.current?.();
+    } else {
+      resetLitmusRef.current?.();
     }
   }, [litmusDipSeq]);
 
@@ -187,7 +190,7 @@ export const SandboxScene3D: React.FC<SandboxScene3DProps> = ({
     const benchY = -1.75;
     setupLabEnvironment(scene, benchY);
 
-    const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+    const camera = new THREE.PerspectiveCamera(52, width / height, 0.1, 100);
     camera.position.set(0, 1.35, 6.4);
 
     const renderer = acquireSharedRenderer(container, width, height);
@@ -378,8 +381,12 @@ export const SandboxScene3D: React.FC<SandboxScene3DProps> = ({
     // =========================================================================
     // 3. ANIMATED LITMUS / INDICATOR PAPER STRIPS
     // =========================================================================
+    const beakerTopWorldY = benchY + beakerHeight + 0.08 + 0.045;
+    // Bottom tip of wet strip is at local y = -0.55; keep tip slightly above beaker rim
+    const litmusHoverY = beakerTopWorldY + 0.13 + 0.55;
+
     const stripHolderGroup = new THREE.Group();
-    stripHolderGroup.position.set(-0.55, benchY + 3.45, 0.25);
+    stripHolderGroup.position.set(-0.55, litmusHoverY, 0.25);
     stripHolderGroup.visible = false;
     scene.add(stripHolderGroup);
 
@@ -409,9 +416,24 @@ export const SandboxScene3D: React.FC<SandboxScene3DProps> = ({
     stripHolderGroup.add(redStripDry, redStripWet, blueStripDry, blueStripWet);
 
     let dipAnimProgress = -1; // -1 inactive, 0..1 animating
+    let hasReactedInCurrentDip = false;
+
+    resetLitmusRef.current = () => {
+      stripHolderGroup.visible = false;
+      stripHolderGroup.position.y = litmusHoverY;
+      dipAnimProgress = -1;
+      hasReactedInCurrentDip = false;
+      redStripWetMat.color.setHex(0xfca5a5);
+      blueStripWetMat.color.setHex(0x93c5fd);
+    };
+
     triggerDipAnimRef.current = () => {
       stripHolderGroup.visible = true;
+      stripHolderGroup.position.y = litmusHoverY;
       dipAnimProgress = 0;
+      hasReactedInCurrentDip = false;
+      redStripWetMat.color.setHex(0xfca5a5);
+      blueStripWetMat.color.setHex(0x93c5fd);
     };
 
     // =========================================================================
@@ -852,20 +874,29 @@ export const SandboxScene3D: React.FC<SandboxScene3DProps> = ({
       // 5. Update Litmus paper strip dip animation & wet color
       if (dipAnimProgress >= 0) {
         dipAnimProgress = Math.min(1, dipAnimProgress + dt * 0.7);
-        // Dip down 0->0.45, hold 0.45->0.75, lift slightly for inspection 0.75->1.0
-        const dipOffset =
-          dipAnimProgress < 0.45
-            ? (dipAnimProgress / 0.45) * 1.55
-            : dipAnimProgress < 0.75
-            ? 1.55
-            : THREE.MathUtils.lerp(1.55, 1.05, (dipAnimProgress - 0.75) / 0.25);
+        // Dip down into liquid (0->0.45), hold (0.45->0.72), lift to hover just above beaker rim (0.72->1.0)
+        const dipBottomY = surfaceWorldY + 0.18;
+        let targetHolderY = litmusHoverY;
 
-        const topRestY = surfaceWorldY + 1.45;
-        stripHolderGroup.position.y = topRestY - dipOffset;
+        if (dipAnimProgress < 0.45) {
+          const t = THREE.MathUtils.smoothstep(dipAnimProgress / 0.45, 0, 1);
+          targetHolderY = THREE.MathUtils.lerp(litmusHoverY, dipBottomY, t);
+        } else if (dipAnimProgress < 0.72) {
+          targetHolderY = dipBottomY;
+        } else {
+          const t = THREE.MathUtils.smoothstep((dipAnimProgress - 0.72) / 0.28, 0, 1);
+          targetHolderY = THREE.MathUtils.lerp(dipBottomY, litmusHoverY, t);
+        }
 
-        if (dipAnimProgress >= 0.32) {
-          // Wet litmus reactions:
-          // Red litmus turns blue when pH >= 8.0, stays red otherwise
+        stripHolderGroup.position.y = targetHolderY;
+
+        if (
+          !hasReactedInCurrentDip &&
+          (dipAnimProgress >= 0.36 || stripHolderGroup.position.y - 0.55 <= surfaceWorldY)
+        ) {
+          hasReactedInCurrentDip = true;
+          // Wet litmus reactions (evaluated once upon touching the solution):
+          // Red litmus turns blue when pH >= 7.8, stays red otherwise
           redStripWetMat.color.setHex(eq.pH >= 7.8 ? 0x3b82f6 : 0xef4444);
           // Blue litmus turns red when pH <= 6.2, stays blue otherwise
           blueStripWetMat.color.setHex(eq.pH <= 6.2 ? 0xef4444 : 0x2563eb);
