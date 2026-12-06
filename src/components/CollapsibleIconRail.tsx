@@ -155,6 +155,7 @@ export const CollapsibleIconRail: React.FC<CollapsibleIconRailProps> = ({
       <aside
         ref={panelRef}
         aria-label={renderedItem?.label ?? 'แผงควบคุม'}
+        {...(!isOpen ? ({ inert: '' } as React.HTMLAttributes<HTMLElement>) : {})}
         className={`fixed bottom-[68px] left-3 right-3 w-auto max-h-[62vh] overflow-y-auto z-20 rounded-2xl bg-white/95 backdrop-blur-xl border border-[#E2DFD5] shadow-xl flex flex-col origin-bottom md:absolute md:bottom-auto md:left-auto md:right-[76px] md:top-1/2 md:-translate-y-1/2 md:w-[340px] md:max-w-[calc(100vw-88px)] md:max-h-[82vh] md:origin-right transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${
           isOpen
             ? 'opacity-100 translate-y-0 scale-100 pointer-events-auto md:translate-x-0'
