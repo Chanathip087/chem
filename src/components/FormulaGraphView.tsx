@@ -1,6 +1,20 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Minus, Plus, RotateCcw, X } from 'lucide-react';
+import React, {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { X } from 'lucide-react';
 import { SciText } from './SciNotation';
+
+export interface FormulaGraphViewHandle {
+  zoomIn: () => void;
+  zoomOut: () => void;
+  reset: () => void;
+}
 
 interface GraphNodeData {
   id: string;
@@ -171,7 +185,7 @@ function createInitialNodes(): SimNode[] {
   }));
 }
 
-export const FormulaGraphView: React.FC = () => {
+export const FormulaGraphView = forwardRef<FormulaGraphViewHandle>((_, ref) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -291,6 +305,16 @@ export const FormulaGraphView: React.FC = () => {
     cameraRef.current = { x: 0, y: 0, scale: 1 };
     setSelectedNodeId(null);
   }, []);
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      zoomIn: () => zoomByFactor(1.22),
+      zoomOut: () => zoomByFactor(1 / 1.22),
+      reset: handleReset,
+    }),
+    [zoomByFactor, handleReset]
+  );
 
   // Jump to neighbor node from drawer backlink
   const handleSelectBacklink = useCallback((targetId: string) => {
@@ -795,7 +819,7 @@ export const FormulaGraphView: React.FC = () => {
       />
 
       {/* Minimal Floating HUD — Top-Left Pill */}
-      <div className="absolute top-3.5 left-3.5 z-10 pointer-events-none max-w-[calc(100%-150px)] sm:max-w-md">
+      <div className="absolute top-20 left-3.5 z-10 pointer-events-none max-w-[calc(100%-28px)] sm:max-w-md">
         <div className="bg-white/95 backdrop-blur-md border border-[#E2DFD5] text-[#1C1917] rounded-2xl px-3.5 py-2 shadow-sm">
           <div className="flex items-center gap-2">
             <span
@@ -812,45 +836,14 @@ export const FormulaGraphView: React.FC = () => {
         </div>
       </div>
 
-      {/* Minimal Floating HUD — Top-Right Zoom & Reset Pill */}
-      <div className="absolute top-3.5 right-3.5 z-10 flex items-center gap-1 bg-white/95 backdrop-blur-md border border-[#E2DFD5] text-[#1C1917] rounded-xl p-1 shadow-sm">
-        <button
-          type="button"
-          onClick={() => zoomByFactor(1.22)}
-          className="p-1.5 rounded-lg text-[#57534E] hover:text-[#1C1917] hover:bg-[#F4F3EE] transition-colors"
-          title="ซูมเข้า"
-          aria-label="ซูมเข้า"
-        >
-          <Plus className="w-4 h-4" />
-        </button>
-        <button
-          type="button"
-          onClick={() => zoomByFactor(1 / 1.22)}
-          className="p-1.5 rounded-lg text-[#57534E] hover:text-[#1C1917] hover:bg-[#F4F3EE] transition-colors"
-          title="ซูมออก"
-          aria-label="ซูมออก"
-        >
-          <Minus className="w-4 h-4" />
-        </button>
-        <div className="w-px h-4 bg-[#E2DFD5] mx-0.5" />
-        <button
-          type="button"
-          onClick={handleReset}
-          className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold hover:bg-[#F4F3EE] transition-colors whitespace-nowrap"
-          style={{ color: 'var(--accent-color)' }}
-          title="รีเซ็ตมุมมองและฟิสิกส์"
-        >
-          <RotateCcw className="w-3.5 h-3.5" />
-          <span>รีเซ็ต</span>
-        </button>
-      </div>
-
       {/* Left Slide-Out Note Drawer (Warm Editorial Lab) */}
       <aside
-        className={`absolute top-0 left-0 bottom-0 z-20 w-[88%] sm:w-96 bg-white/95 backdrop-blur-xl border-r border-[#E2DFD5] text-[#1C1917] shadow-xl flex flex-col transition-transform duration-300 ease-out ${
-          selectedNode ? 'translate-x-0' : '-translate-x-full pointer-events-none'
+        className={`absolute top-20 left-3 bottom-3 z-20 w-[calc(100%-24px)] sm:w-96 rounded-2xl bg-white/95 backdrop-blur-xl border border-[#E2DFD5] text-[#1C1917] shadow-xl flex flex-col overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          selectedNode
+            ? 'translate-x-0 opacity-100 pointer-events-auto'
+            : '-translate-x-6 opacity-0 pointer-events-none'
         }`}
-        aria-hidden={!selectedNode}
+        {...(!selectedNode ? ({ inert: '' } as React.HTMLAttributes<HTMLElement>) : {})}
       >
         {selectedNode && (
           <>
@@ -962,4 +955,6 @@ export const FormulaGraphView: React.FC = () => {
       </aside>
     </div>
   );
-};
+});
+
+FormulaGraphView.displayName = 'FormulaGraphView';

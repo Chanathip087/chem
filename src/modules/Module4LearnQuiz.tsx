@@ -1,21 +1,24 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
   Award,
   CheckCircle2,
   ClipboardCheck,
   Globe,
+  Minus,
   Network,
+  Plus,
   RotateCcw,
   Sparkles,
   XCircle,
 } from 'lucide-react';
 import { QUIZ_QUESTIONS, REAL_WORLD_TOPICS } from '../chemistry/data';
 import { CollapsibleIconRail, IconRailItem } from '../components/CollapsibleIconRail';
-import { FormulaGraphView } from '../components/FormulaGraphView';
+import { FormulaGraphView, FormulaGraphViewHandle } from '../components/FormulaGraphView';
 import { SciText } from '../components/SciNotation';
 
 export const Module4LearnQuiz: React.FC = () => {
   const [activePanelId, setActivePanelId] = useState<string | null>(null);
+  const graphRef = useRef<FormulaGraphViewHandle | null>(null);
 
   // Real-World Interactive Topic Selection
   const [selectedTopicId, setSelectedTopicId] = useState<string>(REAL_WORLD_TOPICS[0].id);
@@ -59,6 +62,25 @@ export const Module4LearnQuiz: React.FC = () => {
         label: 'แบบทดสอบ ม.5 (10 ข้อ)',
         icon: ClipboardCheck,
         badge: `${answeredCount}/10`,
+      },
+      {
+        id: 'graph-zoom-in',
+        label: 'ซูมเข้า (Mind Map)',
+        icon: Plus,
+        dividerBefore: true,
+        onAction: () => graphRef.current?.zoomIn(),
+      },
+      {
+        id: 'graph-zoom-out',
+        label: 'ซูมออก (Mind Map)',
+        icon: Minus,
+        onAction: () => graphRef.current?.zoomOut(),
+      },
+      {
+        id: 'graph-reset',
+        label: 'รีเซ็ตมุมมอง Mind Map',
+        icon: RotateCcw,
+        onAction: () => graphRef.current?.reset(),
       },
     ],
     [answeredCount]
@@ -308,10 +330,10 @@ export const Module4LearnQuiz: React.FC = () => {
 
   return (
     <div className="w-full px-3 sm:px-4 py-2">
-      <div className="relative w-full h-[calc(100vh-88px)] min-h-[480px] rounded-2xl border border-[#D6D2C4] shadow-md overflow-hidden">
+      <div className="relative w-full h-[calc(100vh-16px)] min-h-[520px] rounded-2xl border border-[#D6D2C4] shadow-md overflow-hidden">
         {/* Full-bleed Obsidian 2D Graph View — never unmounted */}
         <div className="w-full h-full">
-          <FormulaGraphView />
+          <FormulaGraphView ref={graphRef} />
         </div>
 
         {/* Right-Center Floating Collapsible Icon Rail */}

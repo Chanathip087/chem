@@ -91,6 +91,19 @@ export function setupLabEnvironment(scene: THREE.Scene, benchY = -1.6) {
 }
 
 /**
+ * Compute responsive vertical FOV so portrait / mobile viewports get a wider overview
+ * while preserving the exact baseFov on desktop screens.
+ */
+export function getResponsiveFov(baseFov: number, width: number, height: number): number {
+  if (width <= 0 || height <= 0) return baseFov;
+  const aspect = width / height;
+  if (width >= 768 && aspect >= 0.95) return baseFov;
+  const aspectBoost = Math.round((1 - Math.min(1, aspect)) * 32);
+  const mobileBoost = width < 768 ? 6 : 0;
+  return Math.min(68, baseFov + aspectBoost + mobileBoost);
+}
+
+/**
  * Shared singleton WebGLRenderer to prevent WebGL context loss warnings on rapid tab switching
  */
 let sharedRenderer: THREE.WebGLRenderer | null = null;

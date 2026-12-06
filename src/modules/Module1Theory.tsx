@@ -338,9 +338,9 @@ export const Module1Theory: React.FC = () => {
 
   return (
     <div className="w-full px-3 sm:px-4 py-2">
-      <div className="relative w-full h-[calc(100vh-88px)] min-h-[480px] bg-white rounded-2xl border border-[#E2DFD5] shadow-sm overflow-hidden flex flex-col">
+      <div className="relative w-full h-[calc(100vh-16px)] min-h-[520px] bg-white rounded-2xl border border-[#E2DFD5] shadow-sm overflow-hidden flex flex-col">
         {/* Top Floating HUD */}
-        <div className="absolute top-3 left-3 right-3 z-10 flex flex-wrap items-start justify-between gap-2 pointer-events-none">
+        <div className="absolute top-20 left-3 right-3 z-10 flex flex-wrap items-start justify-between gap-2 pointer-events-none">
           <div className="bg-white/95 backdrop-blur-md p-2.5 sm:px-3.5 sm:py-2 rounded-xl border border-[#E2DFD5] shadow-sm pointer-events-auto max-w-full">
             <div
               className="text-[11px] font-semibold uppercase tracking-wide leading-snug"
@@ -353,7 +353,7 @@ export const Module1Theory: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 pointer-events-auto">
+          <div className="hidden md:flex items-center gap-2 pointer-events-auto">
             {activeTheory === 'bronsted' && (
               <button
                 type="button"
@@ -392,8 +392,34 @@ export const Module1Theory: React.FC = () => {
           />
         </div>
 
+        {/* Mobile Bottom Action Controls (moved from top HUD on < md) */}
+        <div className="md:hidden relative z-10 border-t border-[#E2DFD5] bg-white/95 px-3 py-2 flex flex-wrap items-center justify-center gap-1.5">
+          {activeTheory === 'bronsted' && (
+            <button
+              type="button"
+              onClick={() => setShowConjugatePairs((v) => !v)}
+              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-all shadow-sm ${
+                showConjugatePairs
+                  ? 'bg-rose-50 text-rose-700 border-rose-300'
+                  : 'bg-white text-[#57534E] border-[#E2DFD5]'
+              }`}
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>{showConjugatePairs ? 'ซ่อนคู่กรด-เบส' : 'แสดงคู่กรด-เบส'}</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setResetCamTrigger((c) => c + 1)}
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-white text-[#1C1917] border border-[#E2DFD5] shadow-sm transition-colors"
+          >
+            <Video className="w-3.5 h-3.5 text-[#0D9488]" />
+            <span>รีเซ็ตมุมกล้อง</span>
+          </button>
+        </div>
+
         {/* Bottom Floating Legend & Playback Bar */}
-        <div className="relative z-10 border-t border-[#E2DFD5] bg-[#ECEAE2]/90 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+        <div className="relative z-10 border-t border-[#E2DFD5] bg-[#ECEAE2]/90 px-4 pt-2.5 pb-16 md:pb-2.5 flex flex-wrap items-center justify-between gap-3">
           {/* CPK Atom Color Legend */}
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-[11px] font-semibold text-[#57534E] mr-1">

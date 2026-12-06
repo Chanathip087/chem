@@ -6,6 +6,7 @@ import {
   CPK_COLORS,
   createLabelSprite,
   disposeSceneGraph,
+  getResponsiveFov,
   releaseSharedRenderer,
   setupLabEnvironment,
   updateCylinderBond,
@@ -73,7 +74,13 @@ export const TheoryScene3D: React.FC<TheoryScene3DProps> = ({
     const scene = new THREE.Scene();
     setupLabEnvironment(scene, -1.65);
 
-    const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+    const baseFov = 42;
+    const camera = new THREE.PerspectiveCamera(
+      getResponsiveFov(baseFov, width, height),
+      width / height,
+      0.1,
+      100
+    );
     camera.position.set(0, 1.4, 6.8);
     cameraRef.current = camera;
 
@@ -787,6 +794,7 @@ export const TheoryScene3D: React.FC<TheoryScene3DProps> = ({
         const w = entry.contentRect.width;
         const h = entry.contentRect.height;
         if (w > 0 && h > 0) {
+          camera.fov = getResponsiveFov(baseFov, w, h);
           camera.aspect = w / h;
           camera.updateProjectionMatrix();
           renderer.setSize(w, h);
@@ -795,6 +803,7 @@ export const TheoryScene3D: React.FC<TheoryScene3DProps> = ({
     });
     resizeObserver.observe(container);
     if (container.clientWidth > 0 && container.clientHeight > 0) {
+      camera.fov = getResponsiveFov(baseFov, container.clientWidth, container.clientHeight);
       camera.aspect = container.clientWidth / container.clientHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(container.clientWidth, container.clientHeight);
