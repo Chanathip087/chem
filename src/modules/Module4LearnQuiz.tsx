@@ -1,21 +1,19 @@
 import React, { useState } from 'react';
 import {
   Award,
-  BookOpen,
   CheckCircle2,
   Globe2,
   HelpCircle,
-  Lightbulb,
+  Network,
   RotateCcw,
   Sparkles,
   XCircle,
 } from 'lucide-react';
 import {
-  FORMULA_CARDS,
-  INDICATORS,
   QUIZ_QUESTIONS,
   REAL_WORLD_TOPICS,
 } from '../chemistry/data';
+import { FormulaGraphView } from '../components/FormulaGraphView';
 import { SciText } from '../components/SciNotation';
 
 type SubTabId = 'formulas' | 'realworld' | 'quiz';
@@ -61,8 +59,8 @@ export const Module4LearnQuiz: React.FC = () => {
                 : 'text-slate-600 hover:bg-slate-100'
             }`}
           >
-            <BookOpen className="w-4 h-4" />
-            <span>1. คลังสูตรกรด-เบส</span>
+            <Network className="w-4 h-4" />
+            <span>1. สรุปสูตร (Graph View)</span>
           </button>
 
           <button
@@ -107,82 +105,9 @@ export const Module4LearnQuiz: React.FC = () => {
       </div>
 
       {/* ===================================================================== */}
-      {/* SUB-TAB 1: FORMULA BANK                                               */}
+      {/* SUB-TAB 1: OBSIDIAN-STYLE 2D GRAPH VIEW                               */}
       {/* ===================================================================== */}
-      {subTab === 'formulas' && (
-        <div className="space-y-6">
-          {/* Complete Formula Cards Grid */}
-          <div>
-            <h3 className="text-base font-bold text-slate-900 mb-3">
-              สรุปสูตรสำคัญบทกรด-เบส
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {FORMULA_CARDS.map((card) => (
-                <div
-                  key={card.id}
-                  className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between"
-                >
-                  <div>
-                    <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                      <h4 className="text-sm font-bold text-slate-900 leading-snug">{card.title}</h4>
-                      <span className="shrink-0 whitespace-nowrap text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200">
-                        {card.category}
-                      </span>
-                    </div>
-                    <div className="px-3.5 py-2.5 rounded-xl bg-slate-900 text-sky-300 font-mono text-xs sm:text-sm font-semibold mb-2.5 break-words overflow-x-auto leading-relaxed">
-                      <SciText text={card.formulaDisplay} />
-                    </div>
-                    <ul className="space-y-1 text-xs text-slate-600 list-disc list-inside">
-                      {card.variablesThai.map((v, i) => (
-                        <li key={i}>
-                          <SciText text={v} />
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                  <div className="mt-3 pt-2.5 border-t border-slate-100 text-xs text-amber-800 flex items-start gap-1.5">
-                    <Lightbulb className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
-                    <span>{card.noteThai}</span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Indicator Transition Ranges (merged from Formula Drawer) */}
-          <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-            <h3 className="text-base font-bold text-slate-900 mb-3">
-              ช่วงการเปลี่ยนสีของอินดิเคเตอร์สำคัญ
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {INDICATORS.map((ind) => (
-                <div
-                  key={ind.id}
-                  className="bg-slate-50 rounded-xl p-3.5 border border-slate-200 flex items-center justify-between gap-3"
-                >
-                  <div className="min-w-0">
-                    <div className="text-sm font-bold text-slate-800">{ind.thaiName}</div>
-                    <div className="text-xs text-slate-600 mt-0.5 leading-relaxed">
-                      {ind.rangeDescription}
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <span
-                      className="w-5 h-5 rounded-full border border-slate-300 shadow-sm"
-                      style={{ backgroundColor: ind.lowColorHex }}
-                    />
-                    <span className="text-xs text-slate-400">→</span>
-                    <span
-                      className="w-5 h-5 rounded-full border border-slate-300 shadow-sm"
-                      style={{ backgroundColor: ind.highColorHex }}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
+      {subTab === 'formulas' && <FormulaGraphView />}
 
       {/* ===================================================================== */}
       {/* SUB-TAB 2: REAL-WORLD ACID-BASE APPLICATIONS                          */}
@@ -266,39 +191,6 @@ export const Module4LearnQuiz: React.FC = () => {
                 <strong>เกร็ดความรู้เชื่อมโยงข้อสอบ: </strong>
                 {activeTopic.highlightFact}
               </div>
-            </div>
-          </div>
-
-          {/* Indicator Transition Ranges (merged from Formula Drawer) */}
-          <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-            <h3 className="text-base font-bold text-slate-900 mb-3">
-              ช่วงการเปลี่ยนสีของอินดิเคเตอร์สำคัญ
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {INDICATORS.map((ind) => (
-                <div
-                  key={ind.id}
-                  className="bg-slate-50 rounded-xl p-3.5 border border-slate-200 flex items-center justify-between gap-3"
-                >
-                  <div className="min-w-0">
-                    <div className="text-sm font-bold text-slate-800">{ind.thaiName}</div>
-                    <div className="text-xs text-slate-600 mt-0.5 leading-relaxed">
-                      {ind.rangeDescription}
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <span
-                      className="w-5 h-5 rounded-full border border-slate-300 shadow-sm"
-                      style={{ backgroundColor: ind.lowColorHex }}
-                    />
-                    <span className="text-xs text-slate-400">→</span>
-                    <span
-                      className="w-5 h-5 rounded-full border border-slate-300 shadow-sm"
-                      style={{ backgroundColor: ind.highColorHex }}
-                    />
-                  </div>
-                </div>
-              ))}
             </div>
           </div>
         </div>
