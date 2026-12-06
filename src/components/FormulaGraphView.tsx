@@ -732,7 +732,7 @@ export const FormulaGraphView: React.FC = () => {
   return (
     <div
       ref={containerRef}
-      className="h-[calc(100vh-140px)] min-h-[540px] rounded-2xl overflow-hidden relative select-none border border-slate-800/80 shadow-xl"
+      className="w-full h-full min-h-[420px] rounded-2xl overflow-hidden relative select-none border border-slate-800/80 shadow-xl"
       style={{
         background:
           'radial-gradient(circle at 50% 45%, #1A2030 0%, #11141E 75%, #0C0F17 100%)',

@@ -75,23 +75,31 @@ export const TitrationChart: React.FC<TitrationChartProps> = ({
           กราฟการไทเทรต (pH เทียบกับปริมาตรไทแทรนต์)
         </span>
         <span
-          className="shrink-0 whitespace-nowrap text-[11px] font-mono font-semibold px-2 py-0.5 rounded border transition-colors duration-500"
-          style={{
-            color: accentColor,
-            backgroundColor: accentSoft,
-            borderColor: accentColor,
-          }}
+          className={`shrink-0 whitespace-nowrap text-[11px] font-mono font-semibold px-2 py-0.5 rounded border transition-colors duration-500 ${
+            isChallengeHidden ? 'bg-[#ECEAE2] text-[#57534E] border-[#D6D2C4]' : ''
+          }`}
+          style={
+            isChallengeHidden
+              ? undefined
+              : {
+                  color: accentColor,
+                  backgroundColor: accentSoft,
+                  borderColor: accentColor,
+                }
+          }
         >
-          V = {currentPoint.volumeMl.toFixed(1)} mL · pH = {currentPoint.pH.toFixed(2)}
+          V = {currentPoint.volumeMl.toFixed(1)} mL · pH ={' '}
+          {isChallengeHidden ? '??.??' : currentPoint.pH.toFixed(2)}
         </span>
       </div>
 
-      <svg
-        viewBox={`0 0 ${width} ${height}`}
-        className="w-full h-auto overflow-visible select-none"
-        role="img"
-        aria-label="กราฟการไทเทรตกรด-เบส"
-      >
+      <div className="relative">
+        <svg
+          viewBox={`0 0 ${width} ${height}`}
+          className="w-full h-auto overflow-visible select-none"
+          role="img"
+          aria-label="กราฟการไทเทรตกรด-เบส"
+        >
         <defs>
           <linearGradient id={`indBand-${indicator.id}`} x1="0" y1="1" x2="0" y2="0">
             <stop offset="0%" stopColor={indicator.lowColorHex} stopOpacity="0.22" />
@@ -242,14 +250,16 @@ export const TitrationChart: React.FC<TitrationChartProps> = ({
         )}
 
         {/* Active plotted titration curve */}
-        <path
-          d={livePathD}
-          fill="none"
-          stroke={accentColor}
-          strokeWidth={2.8}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
+        {!isChallengeHidden && (
+          <path
+            d={livePathD}
+            fill="none"
+            stroke={accentColor}
+            strokeWidth={2.8}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        )}
 
         {/* Equivalence Point Crosshair & Badge */}
         {showEquivalenceMarker && (
@@ -288,9 +298,32 @@ export const TitrationChart: React.FC<TitrationChartProps> = ({
         )}
 
         {/* Current Live Point Dot */}
-        <circle cx={curX} cy={curY} r={8} fill={accentColor} opacity={0.2} />
-        <circle cx={curX} cy={curY} r={4.8} fill={accentColor} stroke="#FFFFFF" strokeWidth={2} />
+        {!isChallengeHidden && (
+          <>
+            <circle cx={curX} cy={curY} r={8} fill={accentColor} opacity={0.2} />
+            <circle cx={curX} cy={curY} r={4.8} fill={accentColor} stroke="#FFFFFF" strokeWidth={2} />
+          </>
+        )}
       </svg>
+
+        {isChallengeHidden && (
+          <div
+            className="absolute flex items-center justify-center pointer-events-none px-3"
+            style={{
+              left: `${(padLeft / width) * 100}%`,
+              right: `${(padRight / width) * 100}%`,
+              top: `${(padTop / height) * 100}%`,
+              bottom: `${(padBottom / height) * 100}%`,
+            }}
+          >
+            <div className="bg-white/95 backdrop-blur-sm border border-[#D6D2C4] rounded-xl px-3.5 py-2.5 shadow-sm text-center max-w-[92%]">
+              <p className="text-[11px] sm:text-xs font-medium text-[#57534E] leading-relaxed">
+                โหมดท้าทาย: ซ่อนกราฟ pH ชั่วคราว — สังเกตสีในขวดรูปชมพู่ 3 มิติเพื่อหาจุดยุติ
+              </p>
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 };

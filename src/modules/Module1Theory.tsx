@@ -1,13 +1,20 @@
 import React, { useState } from 'react';
 import {
   AlertCircle,
+  BookOpen,
   CheckCircle2,
+  FileText,
+  GitCompare,
   Pause,
   Play,
   RotateCcw,
   Sparkles,
   Video,
 } from 'lucide-react';
+import {
+  CollapsibleIconRail,
+  IconRailItem,
+} from '../components/CollapsibleIconRail';
 import {
   SubReactionKey,
   TheoryKey,
@@ -135,6 +142,7 @@ export const Module1Theory: React.FC = () => {
   const [replayTrigger, setReplayTrigger] = useState<number>(0);
   const [showConjugatePairs, setShowConjugatePairs] = useState<boolean>(true);
   const [resetCamTrigger, setResetCamTrigger] = useState<number>(0);
+  const [activePanelId, setActivePanelId] = useState<string | null>(null);
 
   const currentSpec =
     THEORY_SPECS.find((t) => t.id === activeTheory) || THEORY_SPECS[0];
@@ -148,124 +156,32 @@ export const Module1Theory: React.FC = () => {
     setIsPlaying(true);
   };
 
-  return (
-    <div className="max-w-[1600px] mx-auto px-4 py-4">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-        {/* LEFT 68% (8 cols): 3D Molecular Stage */}
-        <div className="lg:col-span-8 relative bg-white rounded-2xl border border-[#E2DFD5] shadow-sm overflow-hidden flex flex-col min-h-[520px] lg:min-h-[650px]">
-          {/* Top Floating HUD */}
-          <div className="absolute top-3.5 left-3.5 right-3.5 z-10 flex flex-wrap items-start justify-between gap-2 pointer-events-none">
-            <div className="bg-white/95 backdrop-blur-md p-2.5 sm:px-3.5 sm:py-2 rounded-xl border border-[#E2DFD5] shadow-sm pointer-events-auto max-w-full">
-              <div className="text-[11px] font-semibold text-[#0D9488] uppercase tracking-wide leading-snug">
-                แบบจำลองโมเลกุล 3 มิติ · {currentSpec.scientistYear}
-              </div>
-              <div className="font-mono text-xs sm:text-sm font-bold text-[#1C1917] mt-0.5 break-words leading-relaxed">
-                {currentReaction.equation}
-              </div>
-            </div>
+  const railItems: IconRailItem[] = [
+    {
+      id: 'theory-select',
+      label: 'เลือกทฤษฎี & ตัวอย่างปฏิกิริยา',
+      icon: BookOpen,
+    },
+    {
+      id: 'conjugate-pairs',
+      label: 'การจับคู่กรด-เบส (Conjugate Pairs)',
+      icon: GitCompare,
+    },
+    {
+      id: 'theory-summary',
+      label: 'สรุปสาระสำคัญ & ข้อจำกัดทฤษฎี',
+      icon: FileText,
+    },
+  ];
 
-            <div className="flex items-center gap-2 pointer-events-auto">
-              {activeTheory === 'bronsted' && (
-                <button
-                  type="button"
-                  onClick={() => setShowConjugatePairs((v) => !v)}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all shadow-sm ${
-                    showConjugatePairs
-                      ? 'bg-rose-50 text-rose-700 border-rose-300'
-                      : 'bg-white/95 text-[#57534E] border-[#E2DFD5] hover:bg-white'
-                  }`}
-                >
-                  <Sparkles className="w-3.5 h-3.5" />
-                  <span>{showConjugatePairs ? 'ซ่อนวงแหวนคู่กรด-เบส' : 'แสดงคู่กรด-เบส'}</span>
-                </button>
-              )}
-
-              <button
-                type="button"
-                onClick={() => setResetCamTrigger((c) => c + 1)}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/95 hover:bg-white text-[#1C1917] border border-[#E2DFD5] shadow-sm transition-colors"
-              >
-                <Video className="w-3.5 h-3.5 text-[#0D9488]" />
-                <span>รีเซ็ตมุมกล้อง</span>
-              </button>
-            </div>
-          </div>
-
-          {/* 3D Canvas */}
-          <div className="flex-1 w-full relative">
-            <TheoryScene3D
-              theory={activeTheory}
-              subReaction={currentReaction.key}
-              isPlaying={isPlaying}
-              replayTrigger={replayTrigger}
-              showConjugatePairs={showConjugatePairs}
-              resetCameraTrigger={resetCamTrigger}
-            />
-          </div>
-
-          {/* Bottom Floating Legend & Playback Bar */}
-          <div className="border-t border-[#E2DFD5] bg-[#ECEAE2]/90 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
-            {/* CPK Atom Color Legend */}
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[11px] font-semibold text-[#57534E] mr-1">
-                สัญลักษณ์อะตอม (CPK):
-              </span>
-              {CPK_LEGEND.map((atom) => (
-                <span
-                  key={atom.sym}
-                  className="inline-flex items-center gap-1 text-[11px] font-medium text-[#1C1917] bg-white px-2 py-0.5 rounded-md border border-[#E2DFD5]"
-                >
-                  <span
-                    className="w-2.5 h-2.5 rounded-full inline-block"
-                    style={{
-                      backgroundColor: atom.color,
-                      border: `1px solid ${atom.border}`,
-                    }}
-                  />
-                  <span className="font-mono font-bold">{atom.sym}</span>
-                  <span className="hidden sm:inline text-[#57534E]">{atom.name}</span>
-                </span>
-              ))}
-              {activeTheory === 'lewis' && (
-                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-teal-900 bg-[#CCFBF1] px-2 py-0.5 rounded-md border border-teal-300">
-                  <span className="w-2.5 h-2.5 rounded-full bg-teal-500 inline-block animate-pulse" />
-                  <span>คู่อิเล็กตรอนโดดเดี่ยว (e⁻)</span>
-                </span>
-              )}
-            </div>
-
-            {/* Playback Controls */}
-            <div className="flex items-center gap-1.5 ml-auto">
-              <button
-                type="button"
-                onClick={() => setIsPlaying((p) => !p)}
-                className="shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1C1917] hover:bg-stone-800 text-white transition-colors shadow-sm"
-              >
-                {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-                <span>{isPlaying ? 'หยุดชั่วคราว' : 'เล่นต่อ'}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setReplayTrigger((r) => r + 1);
-                  setIsPlaying(true);
-                }}
-                className="shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-[#F4F3EE] text-[#1C1917] border border-[#E2DFD5] transition-colors"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>เล่นซ้ำ</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* RIGHT 32% (4 cols): Clean Theory Selector & Explanation Sidebar */}
-        <div className="lg:col-span-4 flex flex-col gap-3.5">
-          {/* Theory Selector Card */}
-          <div className="bg-white rounded-2xl border border-[#E2DFD5] p-4 shadow-sm">
-            <h2 className="text-sm font-bold text-[#1C1917] mb-2.5">
+  const renderPanelContent = (panelId: string) => {
+    if (panelId === 'theory-select') {
+      return (
+        <div className="space-y-3.5">
+          <div>
+            <div className="text-xs font-bold text-[#1C1917] mb-2">
               เลือกทฤษฎีกรด-เบสที่ต้องการศึกษา
-            </h2>
+            </div>
             <div className="grid grid-cols-1 gap-2">
               {THEORY_SPECS.map((spec) => {
                 const active = spec.id === activeTheory;
@@ -274,113 +190,270 @@ export const Module1Theory: React.FC = () => {
                     key={spec.id}
                     type="button"
                     onClick={() => handleSelectTheory(spec.id)}
-                    className={`text-left px-3.5 py-2.5 rounded-xl border transition-all ${
+                    className={`text-left px-3 py-2.5 rounded-xl border transition-all ${
                       active
-                        ? 'bg-[#CCFBF1]/45 border-[#0D9488] text-[#1C1917] shadow-sm'
+                        ? 'text-[#1C1917] shadow-sm'
                         : 'bg-[#F4F3EE]/70 border-[#E2DFD5] text-[#57534E] hover:bg-[#ECEAE2]'
                     }`}
+                    style={
+                      active
+                        ? {
+                            backgroundColor: 'var(--accent-soft)',
+                            borderColor: 'var(--accent-color)',
+                          }
+                        : undefined
+                    }
                   >
-                    <div className="text-xs sm:text-sm font-bold text-[#1C1917]">{spec.thaiTitle}</div>
+                    <div className="text-xs font-bold text-[#1C1917]">{spec.thaiTitle}</div>
                     <div className="text-[11px] text-[#57534E] mt-0.5">{spec.scientistYear}</div>
                   </button>
                 );
               })}
             </div>
+          </div>
 
-            {/* Reaction Preset Selector inside Active Theory */}
-            {currentSpec.reactions.length > 1 && (
-              <div className="mt-3.5 pt-3 border-t border-[#ECEAE2]">
-                <div className="text-xs font-semibold text-[#57534E] mb-2">
-                  เลือกตัวอย่างปฏิกิริยาจำลอง:
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  {currentSpec.reactions.map((rxn) => {
-                    const isSub = rxn.key === currentReaction.key;
-                    return (
-                      <button
-                        key={rxn.key}
-                        type="button"
-                        onClick={() => setSubReaction(rxn.key)}
-                        className={`px-3 py-2 rounded-lg text-xs font-semibold border transition-all ${
-                          isSub
-                            ? 'bg-[#1C1917] text-white border-[#1C1917]'
-                            : 'bg-white text-[#1C1917] border-[#E2DFD5] hover:bg-[#F4F3EE]'
-                        }`}
-                      >
-                        {rxn.label}
-                      </button>
-                    );
-                  })}
-                </div>
+          {currentSpec.reactions.length > 1 && (
+            <div className="pt-3 border-t border-[#ECEAE2]">
+              <div className="text-xs font-semibold text-[#57534E] mb-2">
+                เลือกตัวอย่างปฏิกิริยาจำลอง:
               </div>
+              <div className="grid grid-cols-1 gap-1.5">
+                {currentSpec.reactions.map((rxn) => {
+                  const isSub = rxn.key === currentReaction.key;
+                  return (
+                    <button
+                      key={rxn.key}
+                      type="button"
+                      onClick={() => setSubReaction(rxn.key)}
+                      className={`px-3 py-2 rounded-lg text-left text-xs font-semibold border transition-all ${
+                        isSub
+                          ? 'bg-[#1C1917] text-white border-[#1C1917]'
+                          : 'bg-white text-[#1C1917] border-[#E2DFD5] hover:bg-[#F4F3EE]'
+                      }`}
+                    >
+                      {rxn.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    if (panelId === 'conjugate-pairs') {
+      if (activeTheory === 'bronsted' && currentReaction.conjugateTags) {
+        return (
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-bold text-[#1C1917]">
+                {currentReaction.label}
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowConjugatePairs((v) => !v)}
+                className="shrink-0 whitespace-nowrap text-xs font-semibold hover:underline"
+                style={{ color: 'var(--accent-color)' }}
+              >
+                {showConjugatePairs ? 'ปิดไฮไลต์ 3D' : 'เปิดไฮไลต์ 3D'}
+              </button>
+            </div>
+            <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-900 leading-relaxed">
+              {currentReaction.conjugateTags.pair1}
+            </div>
+            <div className="p-2.5 rounded-xl bg-[#CCFBF1]/45 border border-teal-300 text-xs font-semibold text-teal-950 leading-relaxed">
+              {currentReaction.conjugateTags.pair2}
+            </div>
+            <div className="p-3 rounded-xl bg-[#F4F3EE] border border-[#E2DFD5] text-[11px] text-[#57534E] leading-relaxed">
+              หลักจำง่าย: สารที่เป็นคู่กรดจะมีโปรตอน (<span className="font-mono font-semibold text-[#1C1917]">H⁺</span>)
+              มากกว่าคู่เบสของมันอยู่ 1 อะตอมเสมอ
+            </div>
+          </div>
+        );
+      }
+
+      return (
+        <div className="space-y-3">
+          <div className="p-3.5 rounded-xl bg-[#F4F3EE] border border-[#E2DFD5] space-y-2">
+            <div className="text-xs font-bold text-[#1C1917]">
+              แนวคิดคู่กรด-เบส (Conjugate Acid-Base Pairs)
+            </div>
+            <p className="text-xs text-[#57534E] leading-relaxed">
+              การจับคู่กรด-เบสที่มีโปรตอน (<span className="font-mono">H⁺</span>) ต่างกัน 1 ตัว
+              เป็นหัวใจสำคัญของ<strong className="text-[#1C1917]">ทฤษฎีเบรินสเตด-ลาวรี</strong>{' '}
+              (ขณะนี้กำลังแสดง{currentSpec.thaiTitle})
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => handleSelectTheory('bronsted')}
+            className="w-full py-2.5 px-3 rounded-xl text-xs font-bold text-white shadow-sm transition-opacity hover:opacity-90"
+            style={{ backgroundColor: 'var(--accent-color)' }}
+          >
+            สลับไปดูทฤษฎีเบรินสเตด-ลาวรี
+          </button>
+        </div>
+      );
+    }
+
+    return (
+      <div className="space-y-3">
+        <div>
+          <span className="inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#CCFBF1] text-teal-900 mb-1.5">
+            สรุปสาระสำคัญ
+          </span>
+          <h3 className="text-sm font-bold text-[#1C1917]">{currentSpec.thaiTitle}</h3>
+        </div>
+
+        <div className="space-y-2">
+          <div className="p-2.5 rounded-xl bg-red-50/70 border border-red-200/80">
+            <div className="text-xs font-bold text-red-800">นิยามของกรด (Acid)</div>
+            <p className="text-xs text-[#1C1917] mt-0.5 leading-relaxed">{currentSpec.acidDef}</p>
+          </div>
+          <div className="p-2.5 rounded-xl bg-[#CCFBF1]/40 border border-teal-200">
+            <div className="text-xs font-bold text-teal-900">นิยามของเบส (Base)</div>
+            <p className="text-xs text-[#1C1917] mt-0.5 leading-relaxed">{currentSpec.baseDef}</p>
+          </div>
+        </div>
+
+        <div className="p-3 rounded-xl bg-[#ECEAE2]/70 border border-[#E2DFD5]">
+          <div className="flex items-center gap-1.5 text-xs font-bold text-[#1C1917] mb-1">
+            <CheckCircle2 className="w-3.5 h-3.5 text-[#0D9488]" />
+            <span>กลไกระดับอนุภาคในฉาก 3D</span>
+          </div>
+          <p className="text-xs text-[#57534E] leading-relaxed">{currentReaction.caption}</p>
+        </div>
+
+        <div className="p-3 rounded-xl bg-amber-50/80 border border-amber-200">
+          <div className="flex items-center gap-1.5 text-xs font-bold text-amber-900 mb-1">
+            <AlertCircle className="w-3.5 h-3.5 text-amber-600" />
+            <span>ขอบเขตและข้อจำกัดของทฤษฎี</span>
+          </div>
+          <p className="text-xs text-amber-950/90 leading-relaxed">{currentSpec.limitation}</p>
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <div className="w-full px-3 sm:px-4 py-2">
+      <div className="relative w-full h-[calc(100vh-88px)] min-h-[480px] bg-white rounded-2xl border border-[#E2DFD5] shadow-sm overflow-hidden flex flex-col">
+        {/* Top Floating HUD */}
+        <div className="absolute top-3 left-3 right-3 z-10 flex flex-wrap items-start justify-between gap-2 pointer-events-none">
+          <div className="bg-white/95 backdrop-blur-md p-2.5 sm:px-3.5 sm:py-2 rounded-xl border border-[#E2DFD5] shadow-sm pointer-events-auto max-w-full">
+            <div
+              className="text-[11px] font-semibold uppercase tracking-wide leading-snug"
+              style={{ color: 'var(--accent-color)' }}
+            >
+              แบบจำลองโมเลกุล 3 มิติ · {currentSpec.scientistYear}
+            </div>
+            <div className="font-mono text-xs sm:text-sm font-bold text-[#1C1917] mt-0.5 break-words leading-relaxed">
+              {currentReaction.equation}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 pointer-events-auto">
+            {activeTheory === 'bronsted' && (
+              <button
+                type="button"
+                onClick={() => setShowConjugatePairs((v) => !v)}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all shadow-sm ${
+                  showConjugatePairs
+                    ? 'bg-rose-50 text-rose-700 border-rose-300'
+                    : 'bg-white/95 text-[#57534E] border-[#E2DFD5] hover:bg-white'
+                }`}
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>{showConjugatePairs ? 'ซ่อนวงแหวนคู่กรด-เบส' : 'แสดงคู่กรด-เบส'}</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setResetCamTrigger((c) => c + 1)}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/95 hover:bg-white text-[#1C1917] border border-[#E2DFD5] shadow-sm transition-colors"
+            >
+              <Video className="w-3.5 h-3.5 text-[#0D9488]" />
+              <span>รีเซ็ตมุมกล้อง</span>
+            </button>
+          </div>
+        </div>
+
+        {/* 3D Canvas */}
+        <div className="flex-1 w-full relative min-h-0">
+          <TheoryScene3D
+            theory={activeTheory}
+            subReaction={currentReaction.key}
+            isPlaying={isPlaying}
+            replayTrigger={replayTrigger}
+            showConjugatePairs={showConjugatePairs}
+            resetCameraTrigger={resetCamTrigger}
+          />
+        </div>
+
+        {/* Bottom Floating Legend & Playback Bar */}
+        <div className="relative z-10 border-t border-[#E2DFD5] bg-[#ECEAE2]/90 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+          {/* CPK Atom Color Legend */}
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-[11px] font-semibold text-[#57534E] mr-1">
+              สัญลักษณ์อะตอม (CPK):
+            </span>
+            {CPK_LEGEND.map((atom) => (
+              <span
+                key={atom.sym}
+                className="inline-flex items-center gap-1 text-[11px] font-medium text-[#1C1917] bg-white px-2 py-0.5 rounded-md border border-[#E2DFD5]"
+              >
+                <span
+                  className="w-2.5 h-2.5 rounded-full inline-block"
+                  style={{
+                    backgroundColor: atom.color,
+                    border: `1px solid ${atom.border}`,
+                  }}
+                />
+                <span className="font-mono font-bold">{atom.sym}</span>
+                <span className="hidden sm:inline text-[#57534E]">{atom.name}</span>
+              </span>
+            ))}
+            {activeTheory === 'lewis' && (
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-teal-900 bg-[#CCFBF1] px-2 py-0.5 rounded-md border border-teal-300">
+                <span className="w-2.5 h-2.5 rounded-full bg-teal-500 inline-block animate-pulse" />
+                <span>คู่อิเล็กตรอนโดดเดี่ยว (e⁻)</span>
+              </span>
             )}
           </div>
 
-          {/* Conjugate Acid-Base Mapped Tags (Bronsted Mode) */}
-          {activeTheory === 'bronsted' && currentReaction.conjugateTags && (
-            <div className="bg-white rounded-2xl border border-[#E2DFD5] p-4 shadow-sm space-y-2.5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-sm font-bold text-[#1C1917]">
-                  การจับคู่กรด-เบส (Conjugate Pairs)
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => setShowConjugatePairs((v) => !v)}
-                  className="shrink-0 whitespace-nowrap text-xs font-semibold text-[#0D9488] hover:underline"
-                >
-                  {showConjugatePairs ? 'ปิดไฮไลต์ 3D' : 'เปิดไฮไลต์ 3D'}
-                </button>
-              </div>
-              <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-900">
-                {currentReaction.conjugateTags.pair1}
-              </div>
-              <div className="p-2.5 rounded-xl bg-[#CCFBF1]/45 border border-teal-300 text-xs font-semibold text-teal-950">
-                {currentReaction.conjugateTags.pair2}
-              </div>
-              <p className="text-[11px] text-[#57534E]">
-                หลักจำง่าย: สารที่เป็นคู่กรดจะมีโปรตอน (<span className="font-mono">H⁺</span>)
-                มากกว่าคู่เบสของมันอยู่ 1 อะตอมเสมอ
-              </p>
-            </div>
-          )}
-
-          {/* Core Thai Theory Definition & Limitations Card */}
-          <div className="bg-white rounded-2xl border border-[#E2DFD5] p-4 shadow-sm space-y-3 flex-1">
-            <div>
-              <span className="inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#CCFBF1] text-teal-900 mb-1.5">
-                สรุปสาระสำคัญ
-              </span>
-              <h3 className="text-sm font-bold text-[#1C1917]">{currentSpec.thaiTitle}</h3>
-            </div>
-
-            <div className="space-y-2">
-              <div className="p-2.5 rounded-xl bg-red-50/70 border border-red-200/80">
-                <div className="text-xs font-bold text-red-800">นิยามของกรด (Acid)</div>
-                <p className="text-xs text-[#1C1917] mt-0.5 leading-relaxed">{currentSpec.acidDef}</p>
-              </div>
-              <div className="p-2.5 rounded-xl bg-[#CCFBF1]/40 border border-teal-200">
-                <div className="text-xs font-bold text-teal-900">นิยามของเบส (Base)</div>
-                <p className="text-xs text-[#1C1917] mt-0.5 leading-relaxed">{currentSpec.baseDef}</p>
-              </div>
-            </div>
-
-            <div className="p-3 rounded-xl bg-[#ECEAE2]/70 border border-[#E2DFD5]">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-[#1C1917] mb-1">
-                <CheckCircle2 className="w-3.5 h-3.5 text-[#0D9488]" />
-                <span>กลไกระดับอนุภาคในฉาก 3D</span>
-              </div>
-              <p className="text-xs text-[#57534E] leading-relaxed">{currentReaction.caption}</p>
-            </div>
-
-            <div className="p-3 rounded-xl bg-amber-50/80 border border-amber-200">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-amber-900 mb-1">
-                <AlertCircle className="w-3.5 h-3.5 text-amber-600" />
-                <span>ขอบเขตและข้อจำกัดของทฤษฎี</span>
-              </div>
-              <p className="text-xs text-amber-950/90 leading-relaxed">{currentSpec.limitation}</p>
-            </div>
+          {/* Playback Controls */}
+          <div className="flex items-center gap-1.5 ml-auto">
+            <button
+              type="button"
+              onClick={() => setIsPlaying((p) => !p)}
+              className="shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1C1917] hover:bg-stone-800 text-white transition-colors shadow-sm"
+            >
+              {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+              <span>{isPlaying ? 'หยุดชั่วคราว' : 'เล่นต่อ'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setReplayTrigger((r) => r + 1);
+                setIsPlaying(true);
+              }}
+              className="shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-[#F4F3EE] text-[#1C1917] border border-[#E2DFD5] transition-colors"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>เล่นซ้ำ</span>
+            </button>
           </div>
         </div>
+
+        {/* Right-Center Collapsible Icon Rail */}
+        <CollapsibleIconRail
+          items={railItems}
+          activePanelId={activePanelId}
+          onChangePanel={setActivePanelId}
+          renderPanelContent={renderPanelContent}
+        />
       </div>
     </div>
   );

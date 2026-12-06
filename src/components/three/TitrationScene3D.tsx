@@ -548,6 +548,11 @@ export const TitrationScene3D: React.FC<TitrationScene3DProps> = ({
       }
     });
     resizeObserver.observe(container);
+    if (container.clientWidth > 0 && container.clientHeight > 0) {
+      camera.aspect = container.clientWidth / container.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(container.clientWidth, container.clientHeight);
+    }
 
     const clock = new THREE.Clock();
     let rafId = 0;
@@ -698,5 +703,5 @@ export const TitrationScene3D: React.FC<TitrationScene3DProps> = ({
     };
   }, []);
 
-  return <div ref={containerRef} className="w-full h-full min-h-[440px] select-none" />;
+  return <div ref={containerRef} className="w-full h-full min-h-0 select-none" />;
 };

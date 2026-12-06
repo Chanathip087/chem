@@ -119,6 +119,7 @@ export function acquireSharedRenderer(
 
   sharedRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   sharedRenderer.setSize(width, height);
+  sharedRenderer.domElement.style.display = 'block';
   sharedRenderer.renderLists.dispose();
   sharedRenderer.info.reset();
 
