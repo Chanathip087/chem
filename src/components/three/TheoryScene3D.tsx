@@ -2,9 +2,11 @@ import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import {
+  acquireSharedRenderer,
   CPK_COLORS,
   createLabelSprite,
   disposeSceneGraph,
+  releaseSharedRenderer,
   setupLabEnvironment,
   updateCylinderBond,
 } from './threeHelpers';
@@ -75,13 +77,7 @@ export const TheoryScene3D: React.FC<TheoryScene3DProps> = ({
     camera.position.set(0, 1.4, 6.8);
     cameraRef.current = camera;
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-    renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    container.innerHTML = '';
-    container.appendChild(renderer.domElement);
+    const renderer = acquireSharedRenderer(container, width, height);
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
@@ -109,6 +105,7 @@ export const TheoryScene3D: React.FC<TheoryScene3DProps> = ({
       const mesh = new THREE.Mesh(sphereGeo, mat);
       mesh.scale.setScalar(radius);
       mesh.castShadow = true;
+      mesh.renderOrder = 3;
       return mesh;
     };
 
@@ -119,40 +116,16 @@ export const TheoryScene3D: React.FC<TheoryScene3DProps> = ({
         metalness: 0.15,
         transparent,
         opacity: 1,
+        depthWrite: !transparent,
       });
       const mesh = new THREE.Mesh(unitCylGeo, mat);
       mesh.castShadow = true;
+      mesh.renderOrder = transparent ? 5 : 3;
       return mesh;
     };
 
     const stageGroup = new THREE.Group();
     scene.add(stageGroup);
-
-    // Subtle aqueous environment box for Arrhenius & Bronsted
-    if (theory === 'arrhenius' || theory === 'bronsted') {
-      const waterBoxGeo = new THREE.BoxGeometry(6.8, 3.1, 3.2);
-      const waterBoxMat = new THREE.MeshPhysicalMaterial({
-        color: 0xbae6fd,
-        transparent: true,
-        opacity: 0.14,
-        roughness: 0.1,
-        clearcoat: 0.8,
-        depthWrite: false,
-      });
-      const waterBox = new THREE.Mesh(waterBoxGeo, waterBoxMat);
-      waterBox.position.set(0, 0.15, 0);
-      stageGroup.add(waterBox);
-
-      const edges = new THREE.EdgesGeometry(waterBoxGeo);
-      const lineMat = new THREE.LineBasicMaterial({
-        color: 0x38bdf8,
-        transparent: true,
-        opacity: 0.35,
-      });
-      const wireframe = new THREE.LineSegments(edges, lineMat);
-      wireframe.position.copy(waterBox.position);
-      stageGroup.add(wireframe);
-    }
 
     // Dynamic update callback per frame
     let updateFrame: (dt: number, elapsed: number) => void = () => {};
@@ -844,11 +817,10 @@ export const TheoryScene3D: React.FC<TheoryScene3DProps> = ({
       cancelAnimationFrame(rafId);
       resizeObserver.disconnect();
       controls.dispose();
+      sphereGeo.dispose();
+      unitCylGeo.dispose();
       disposeSceneGraph(scene);
-      renderer.dispose();
-      if (renderer.domElement.parentNode === container) {
-        container.removeChild(renderer.domElement);
-      }
+      releaseSharedRenderer(container);
     };
   }, [theory, subReaction]);
 

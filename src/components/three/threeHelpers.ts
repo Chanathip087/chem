@@ -65,26 +65,102 @@ export function setupLabEnvironment(scene: THREE.Scene, benchY = -1.6) {
 
   // Subtle concentric grid ring on bench for spatial depth
   const gridHelper = new THREE.PolarGridHelper(6.5, 12, 6, 64, 0xcbd5e1, 0xdbeafe);
-  gridHelper.position.y = benchY + 0.004;
+  gridHelper.position.y = benchY + 0.008;
+  (gridHelper.material as THREE.Material).depthWrite = false;
   scene.add(gridHelper);
+}
+
+/**
+ * Shared singleton WebGLRenderer to prevent WebGL context loss warnings on rapid tab switching
+ */
+let sharedRenderer: THREE.WebGLRenderer | null = null;
+
+export function acquireSharedRenderer(
+  container: HTMLElement,
+  width: number,
+  height: number
+): THREE.WebGLRenderer {
+  if (sharedRenderer) {
+    const gl = sharedRenderer.getContext();
+    if (gl && gl.isContextLost()) {
+      sharedRenderer.dispose();
+      sharedRenderer = null;
+    }
+  }
+
+  if (!sharedRenderer) {
+    sharedRenderer = new THREE.WebGLRenderer({
+      antialias: true,
+      powerPreference: 'high-performance',
+    });
+    sharedRenderer.shadowMap.enabled = true;
+    sharedRenderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  }
+
+  sharedRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  sharedRenderer.setSize(width, height);
+  sharedRenderer.renderLists.dispose();
+  sharedRenderer.info.reset();
+
+  container.innerHTML = '';
+  container.appendChild(sharedRenderer.domElement);
+  return sharedRenderer;
+}
+
+export function releaseSharedRenderer(container: HTMLElement) {
+  if (!sharedRenderer) return;
+  sharedRenderer.renderLists.dispose();
+  if (sharedRenderer.domElement.parentNode === container) {
+    container.removeChild(sharedRenderer.domElement);
+  }
 }
 
 /**
  * Create realistic borosilicate laboratory glassware material
  */
-export function createLabGlassMaterial(opacity = 0.28): THREE.MeshPhysicalMaterial {
+export function createLabGlassMaterial(
+  opacity = 0.22,
+  side: THREE.Side = THREE.FrontSide
+): THREE.MeshPhysicalMaterial {
   return new THREE.MeshPhysicalMaterial({
     color: 0xf8fafc,
     transparent: true,
     opacity,
-    roughness: 0.08,
-    metalness: 0.05,
+    roughness: 0.07,
+    metalness: 0.04,
     clearcoat: 1.0,
-    clearcoatRoughness: 0.06,
+    clearcoatRoughness: 0.05,
     reflectivity: 0.9,
     depthWrite: false,
-    side: THREE.DoubleSide,
+    side,
   });
+}
+
+/**
+ * Create layered front/back glass vessel meshes so back glass sits behind internal liquid/particles
+ * and front glass specular highlights sit cleanly on top without washing out colors.
+ */
+export function createGlassVesselMeshes(
+  geometry: THREE.BufferGeometry,
+  frontOpacity = 0.22,
+  backOpacity = 0.11
+): THREE.Group {
+  const group = new THREE.Group();
+
+  const backMesh = new THREE.Mesh(
+    geometry,
+    createLabGlassMaterial(backOpacity, THREE.BackSide)
+  );
+  backMesh.renderOrder = 1;
+
+  const frontMesh = new THREE.Mesh(
+    geometry,
+    createLabGlassMaterial(frontOpacity, THREE.FrontSide)
+  );
+  frontMesh.renderOrder = 8;
+
+  group.add(backMesh, frontMesh);
+  return group;
 }
 
 /**

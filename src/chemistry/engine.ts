@@ -108,15 +108,15 @@ export function getIndicatorVisual(indicatorId: IndicatorId, pH: number): Indica
 
   // Phenolphthalein
   if (pH <= spec.lowPh) {
-    return { hex: '#E2E8F0', opacity: 0.20, label: 'ใสไม่มีสี (pH ≤ 8.2)' };
+    return { hex: '#BAE6FD', opacity: 0.26, label: 'ใสไม่มีสี (pH ≤ 8.2)' };
   }
   if (pH >= spec.highPh) {
-    return { hex: '#EC4899', opacity: 0.68, label: 'สีชมพูบานเย็น (pH ≥ 10.0)' };
+    return { hex: '#EC4899', opacity: 0.72, label: 'สีชมพูบานเย็น (pH ≥ 10.0)' };
   }
   const t = (pH - spec.lowPh) / (spec.highPh - spec.lowPh);
   return {
-    hex: lerpColor('#F8FAFC', '#EC4899', t),
-    opacity: 0.22 + 0.46 * t,
+    hex: lerpColor('#BAE6FD', '#EC4899', t),
+    opacity: 0.26 + 0.46 * t,
     label: 'สีชมพูอ่อน (ช่วงเปลี่ยนสี 8.2–10.0)',
   };
 }
