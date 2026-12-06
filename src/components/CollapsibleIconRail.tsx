@@ -147,10 +147,10 @@ export const CollapsibleIconRail: React.FC<CollapsibleIconRailProps> = ({
         ref={panelRef}
         aria-label={renderedItem?.label ?? 'แผงควบคุม'}
         aria-hidden={!isOpen}
-        className={`absolute right-[76px] top-1/2 -translate-y-1/2 z-20 w-[340px] max-w-[calc(100vw-88px)] max-h-[min(82vh,calc(100%-24px))] overflow-y-auto rounded-2xl bg-white/95 backdrop-blur-xl border border-[#E2DFD5] shadow-xl flex flex-col origin-right transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${
+        className={`fixed bottom-[68px] left-3 right-3 w-auto max-h-[62vh] overflow-y-auto z-20 rounded-2xl bg-white/95 backdrop-blur-xl border border-[#E2DFD5] shadow-xl flex flex-col origin-bottom md:absolute md:bottom-auto md:left-auto md:right-[76px] md:top-1/2 md:-translate-y-1/2 md:w-[340px] md:max-w-[calc(100vw-88px)] md:max-h-[82vh] md:origin-right transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${
           isOpen
-            ? 'opacity-100 translate-x-0 scale-100 pointer-events-auto'
-            : 'opacity-0 translate-x-6 scale-[0.97] pointer-events-none'
+            ? 'opacity-100 translate-y-0 scale-100 pointer-events-auto md:translate-x-0'
+            : 'opacity-0 translate-y-8 scale-[0.98] pointer-events-none md:translate-x-6 md:scale-[0.97]'
         }`}
       >
         {renderedItem && (
@@ -197,9 +197,8 @@ export const CollapsibleIconRail: React.FC<CollapsibleIconRailProps> = ({
       <div
         ref={railRef}
         role="toolbar"
-        aria-orientation="vertical"
         aria-label="แถบเครื่องมือโมดูล"
-        className="absolute right-4 top-1/2 -translate-y-1/2 z-30 bg-white/95 backdrop-blur-md border border-[#E2DFD5] shadow-lg p-1.5 flex flex-col gap-1.5 rounded-2xl pointer-events-auto"
+        className="fixed bottom-3 left-1/2 -translate-x-1/2 z-30 flex flex-row items-center gap-1.5 rounded-2xl bg-white/95 backdrop-blur-md border border-[#E2DFD5] shadow-lg p-1.5 pointer-events-auto md:absolute md:bottom-auto md:left-auto md:translate-x-0 md:right-4 md:top-1/2 md:-translate-y-1/2 md:flex-col"
       >
         {items.map((item) => {
           const Icon = item.icon;
@@ -238,8 +237,10 @@ export const CollapsibleIconRail: React.FC<CollapsibleIconRailProps> = ({
             >
               <span
                 aria-hidden="true"
-                className={`pointer-events-none absolute -right-[5px] top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-full transition-all duration-200 ${
-                  isActive ? 'opacity-100 scale-y-100' : 'opacity-0 scale-y-0'
+                className={`pointer-events-none absolute -bottom-[5px] left-1/2 -translate-x-1/2 h-[3px] w-5 rounded-full transition-all duration-200 md:bottom-auto md:left-auto md:translate-x-0 md:-right-[5px] md:top-1/2 md:-translate-y-1/2 md:w-[3px] md:h-5 ${
+                  isActive
+                    ? 'opacity-100 scale-x-100 md:scale-x-100 md:scale-y-100'
+                    : 'opacity-0 scale-x-0 md:scale-x-100 md:scale-y-0'
                 }`}
                 style={{ backgroundColor: 'var(--accent-color)' }}
               />
@@ -252,7 +253,7 @@ export const CollapsibleIconRail: React.FC<CollapsibleIconRailProps> = ({
                   {item.badge}
                 </span>
               )}
-              <span className="pointer-events-none absolute right-full mr-2.5 top-1/2 -translate-y-1/2 px-2.5 py-1.5 rounded-lg bg-[#1C1917] text-white text-xs font-medium whitespace-nowrap shadow-md opacity-0 translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 group-focus-visible:opacity-100 group-focus-visible:translate-x-0 transition-all duration-150">
+              <span className="hidden md:block pointer-events-none absolute right-full mr-2.5 top-1/2 -translate-y-1/2 px-2.5 py-1.5 rounded-lg bg-[#1C1917] text-white text-xs font-medium whitespace-nowrap shadow-md opacity-0 translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 group-focus-visible:opacity-100 group-focus-visible:translate-x-0 transition-all duration-150">
                 {item.label}
               </span>
             </button>
