@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import {
   FORMULA_CARDS,
+  INDICATORS,
   QUIZ_QUESTIONS,
   REAL_WORLD_TOPICS,
 } from '../chemistry/data';
@@ -147,6 +148,39 @@ export const Module4LearnQuiz: React.FC = () => {
               ))}
             </div>
           </div>
+
+          {/* Indicator Transition Ranges (merged from Formula Drawer) */}
+          <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <h3 className="text-base font-bold text-slate-900 mb-3">
+              ช่วงการเปลี่ยนสีของอินดิเคเตอร์สำคัญ
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {INDICATORS.map((ind) => (
+                <div
+                  key={ind.id}
+                  className="bg-slate-50 rounded-xl p-3.5 border border-slate-200 flex items-center justify-between gap-3"
+                >
+                  <div className="min-w-0">
+                    <div className="text-sm font-bold text-slate-800">{ind.thaiName}</div>
+                    <div className="text-xs text-slate-600 mt-0.5 leading-relaxed">
+                      {ind.rangeDescription}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <span
+                      className="w-5 h-5 rounded-full border border-slate-300 shadow-sm"
+                      style={{ backgroundColor: ind.lowColorHex }}
+                    />
+                    <span className="text-xs text-slate-400">→</span>
+                    <span
+                      className="w-5 h-5 rounded-full border border-slate-300 shadow-sm"
+                      style={{ backgroundColor: ind.highColorHex }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       )}
 
@@ -232,6 +266,39 @@ export const Module4LearnQuiz: React.FC = () => {
                 <strong>เกร็ดความรู้เชื่อมโยงข้อสอบ: </strong>
                 {activeTopic.highlightFact}
               </div>
+            </div>
+          </div>
+
+          {/* Indicator Transition Ranges (merged from Formula Drawer) */}
+          <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <h3 className="text-base font-bold text-slate-900 mb-3">
+              ช่วงการเปลี่ยนสีของอินดิเคเตอร์สำคัญ
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {INDICATORS.map((ind) => (
+                <div
+                  key={ind.id}
+                  className="bg-slate-50 rounded-xl p-3.5 border border-slate-200 flex items-center justify-between gap-3"
+                >
+                  <div className="min-w-0">
+                    <div className="text-sm font-bold text-slate-800">{ind.thaiName}</div>
+                    <div className="text-xs text-slate-600 mt-0.5 leading-relaxed">
+                      {ind.rangeDescription}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <span
+                      className="w-5 h-5 rounded-full border border-slate-300 shadow-sm"
+                      style={{ backgroundColor: ind.lowColorHex }}
+                    />
+                    <span className="text-xs text-slate-400">→</span>
+                    <span
+                      className="w-5 h-5 rounded-full border border-slate-300 shadow-sm"
+                      style={{ backgroundColor: ind.highColorHex }}
+                    />
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         </div>

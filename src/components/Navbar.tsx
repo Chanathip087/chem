@@ -1,7 +1,6 @@
 import React from 'react';
 import {
   Atom,
-  BookOpen,
   FlaskConical,
   GraduationCap,
   Pipette,
@@ -11,7 +10,6 @@ import { ModuleId } from '../chemistry/types';
 interface NavbarProps {
   activeModule: ModuleId;
   onSelectModule: (mod: ModuleId) => void;
-  onToggleFormulaDrawer: () => void;
 }
 
 const NAV_TABS: { id: ModuleId; label: string; shortLabel: string; icon: React.ReactNode }[] = [
@@ -44,7 +42,6 @@ const NAV_TABS: { id: ModuleId; label: string; shortLabel: string; icon: React.R
 export const Navbar: React.FC<NavbarProps> = ({
   activeModule,
   onSelectModule,
-  onToggleFormulaDrawer,
 }) => {
   return (
     <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
@@ -88,16 +85,6 @@ export const Navbar: React.FC<NavbarProps> = ({
             );
           })}
         </nav>
-
-        {/* Quick Formula Drawer Toggle */}
-        <button
-          type="button"
-          onClick={onToggleFormulaDrawer}
-          className="shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200 transition-colors shadow-sm"
-        >
-          <BookOpen className="w-4 h-4" />
-          <span>แผ่นสรุปสูตร</span>
-        </button>
       </div>
     </header>
   );
