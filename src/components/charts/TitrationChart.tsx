@@ -1,5 +1,6 @@
 import React from 'react';
 import { IndicatorSpec, TitrationPoint } from '../../chemistry/types';
+import { usePhTheme } from '../../context/PhThemeContext';
 
 interface TitrationChartProps {
   fullCurve: TitrationPoint[];
@@ -20,6 +21,7 @@ export const TitrationChart: React.FC<TitrationChartProps> = ({
   indicator,
   isChallengeHidden,
 }) => {
+  const { accentColor, accentSoft } = usePhTheme();
   const width = 620;
   const height = 310;
   const padLeft = 46;
@@ -67,12 +69,19 @@ export const TitrationChart: React.FC<TitrationChartProps> = ({
   const xTicks = [0, 10, 20, 25, 30, 40, 50];
 
   return (
-    <div className="w-full bg-white rounded-xl border border-slate-200 p-3 shadow-sm">
+    <div className="w-full bg-white rounded-xl border border-[#E2DFD5] p-3 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-1.5 mb-1.5 px-1">
-        <span className="text-xs font-semibold text-slate-700 leading-snug">
+        <span className="text-xs font-semibold text-[#1C1917] leading-snug">
           กราฟการไทเทรต (pH เทียบกับปริมาตรไทแทรนต์)
         </span>
-        <span className="shrink-0 whitespace-nowrap text-[11px] font-mono text-sky-700 bg-sky-50 px-2 py-0.5 rounded border border-sky-200">
+        <span
+          className="shrink-0 whitespace-nowrap text-[11px] font-mono font-semibold px-2 py-0.5 rounded border transition-colors duration-500"
+          style={{
+            color: accentColor,
+            backgroundColor: accentSoft,
+            borderColor: accentColor,
+          }}
+        >
           V = {currentPoint.volumeMl.toFixed(1)} mL · pH = {currentPoint.pH.toFixed(2)}
         </span>
       </div>
@@ -96,8 +105,8 @@ export const TitrationChart: React.FC<TitrationChartProps> = ({
           y={padTop}
           width={plotW}
           height={plotH}
-          fill="#F8FAFC"
-          stroke="#CBD5E1"
+          fill="#F8F7F2"
+          stroke="#D6D2C4"
           strokeWidth={1}
           rx={4}
         />
@@ -236,7 +245,7 @@ export const TitrationChart: React.FC<TitrationChartProps> = ({
         <path
           d={livePathD}
           fill="none"
-          stroke="#0284C7"
+          stroke={accentColor}
           strokeWidth={2.8}
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -279,8 +288,8 @@ export const TitrationChart: React.FC<TitrationChartProps> = ({
         )}
 
         {/* Current Live Point Dot */}
-        <circle cx={curX} cy={curY} r={8} fill="#0284C7" opacity={0.2} />
-        <circle cx={curX} cy={curY} r={4.8} fill="#0284C7" stroke="#FFFFFF" strokeWidth={2} />
+        <circle cx={curX} cy={curY} r={8} fill={accentColor} opacity={0.2} />
+        <circle cx={curX} cy={curY} r={4.8} fill={accentColor} stroke="#FFFFFF" strokeWidth={2} />
       </svg>
     </div>
   );

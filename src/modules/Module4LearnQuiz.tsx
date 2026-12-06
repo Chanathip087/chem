@@ -48,15 +48,15 @@ export const Module4LearnQuiz: React.FC = () => {
   return (
     <div className="max-w-[1400px] mx-auto px-4 py-5 space-y-5">
       {/* Sub-navigation Tabs */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-2 shadow-sm flex flex-wrap items-center justify-between gap-2">
+      <div className="bg-white rounded-2xl border border-[#E2DFD5] p-2 shadow-sm flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={() => setSubTab('formulas')}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
               subTab === 'formulas'
-                ? 'bg-[#0284C7] text-white shadow-sm'
-                : 'text-slate-600 hover:bg-slate-100'
+                ? 'bg-[#1C1917] text-white shadow-sm'
+                : 'text-[#57534E] hover:bg-[#ECEAE2]'
             }`}
           >
             <Network className="w-4 h-4" />
@@ -68,8 +68,8 @@ export const Module4LearnQuiz: React.FC = () => {
             onClick={() => setSubTab('realworld')}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
               subTab === 'realworld'
-                ? 'bg-[#0284C7] text-white shadow-sm'
-                : 'text-slate-600 hover:bg-slate-100'
+                ? 'bg-[#1C1917] text-white shadow-sm'
+                : 'text-[#57534E] hover:bg-[#ECEAE2]'
             }`}
           >
             <Globe2 className="w-4 h-4" />
@@ -81,8 +81,8 @@ export const Module4LearnQuiz: React.FC = () => {
             onClick={() => setSubTab('quiz')}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
               subTab === 'quiz'
-                ? 'bg-[#0284C7] text-white shadow-sm'
-                : 'text-slate-600 hover:bg-slate-100'
+                ? 'bg-[#1C1917] text-white shadow-sm'
+                : 'text-[#57534E] hover:bg-[#ECEAE2]'
             }`}
           >
             <HelpCircle className="w-4 h-4" />
@@ -91,7 +91,7 @@ export const Module4LearnQuiz: React.FC = () => {
               className={`px-2 py-0.5 rounded-full text-[11px] font-mono ${
                 subTab === 'quiz'
                   ? 'bg-white/20 text-white'
-                  : 'bg-sky-100 text-sky-800'
+                  : 'bg-[#CCFBF1] text-teal-900'
               }`}
             >
               {answeredCount}/10
@@ -99,15 +99,19 @@ export const Module4LearnQuiz: React.FC = () => {
           </button>
         </div>
 
-        <div className="text-xs text-slate-500 px-2 hidden md:block">
+        <div className="text-xs text-[#57534E] px-2 hidden md:block">
           เนื้อหาครอบคลุมหลักการและทฤษฎีเคมีเรื่องกรด-เบส
         </div>
       </div>
 
       {/* ===================================================================== */}
-      {/* SUB-TAB 1: OBSIDIAN-STYLE 2D GRAPH VIEW                               */}
+      {/* SUB-TAB 1: OBSIDIAN-STYLE 2D GRAPH VIEW (PRESERVED DARK MODE)         */}
       {/* ===================================================================== */}
-      {subTab === 'formulas' && <FormulaGraphView />}
+      {subTab === 'formulas' && (
+        <div className="rounded-2xl border border-[#D6D2C4] shadow-md overflow-hidden">
+          <FormulaGraphView />
+        </div>
+      )}
 
       {/* ===================================================================== */}
       {/* SUB-TAB 2: REAL-WORLD ACID-BASE APPLICATIONS                          */}
@@ -125,62 +129,62 @@ export const Module4LearnQuiz: React.FC = () => {
                   onClick={() => setSelectedTopicId(topic.id)}
                   className={`w-full text-left p-4 rounded-2xl border transition-all ${
                     active
-                      ? 'bg-white border-sky-500 ring-2 ring-sky-500/20 shadow-md'
-                      : 'bg-white/80 border-slate-200 hover:bg-white hover:border-slate-300'
+                      ? 'bg-white border-[#0D9488] ring-2 ring-[#0D9488]/20 shadow-md'
+                      : 'bg-white/85 border-[#E2DFD5] hover:bg-white hover:border-[#C7C2B4]'
                   }`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
-                    <span className="shrink-0 whitespace-nowrap text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200">
+                    <span className="shrink-0 whitespace-nowrap text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#CCFBF1] text-teal-900 border border-teal-200">
                       {topic.badge}
                     </span>
-                    <span className="shrink-0 whitespace-nowrap font-mono text-xs font-bold text-slate-600">
+                    <span className="shrink-0 whitespace-nowrap font-mono text-xs font-bold text-[#57534E]">
                       {topic.phRange}
                     </span>
                   </div>
-                  <h3 className="text-sm sm:text-base font-bold text-slate-900 mt-1">
+                  <h3 className="text-sm sm:text-base font-bold text-[#1C1917] mt-1">
                     {topic.title}
                   </h3>
-                  <p className="text-xs text-slate-500 mt-0.5">{topic.subtitle}</p>
+                  <p className="text-xs text-[#57534E] mt-0.5">{topic.subtitle}</p>
                 </button>
               );
             })}
           </div>
 
           {/* Right Detailed Interactive Panel */}
-          <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+          <div className="lg:col-span-7 bg-white rounded-2xl border border-[#E2DFD5] p-6 shadow-sm space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="px-3 py-1 rounded-full text-xs font-bold bg-sky-100 text-sky-800">
+              <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#CCFBF1] text-teal-900">
                 {activeTopic.badge}
               </span>
-              <span className="px-3 py-1 rounded-lg bg-emerald-50 border border-emerald-200 font-mono text-xs font-bold text-emerald-800">
+              <span className="px-3 py-1 rounded-lg bg-[#ECEAE2] border border-[#E2DFD5] font-mono text-xs font-bold text-[#1C1917]">
                 ช่วงควบคุม: {activeTopic.phRange}
               </span>
             </div>
 
             <div>
-              <h2 className="text-xl font-bold text-slate-900">{activeTopic.title}</h2>
-              <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">
+              <h2 className="text-xl font-bold text-[#1C1917]">{activeTopic.title}</h2>
+              <p className="text-sm text-[#57534E] mt-1.5 leading-relaxed">
                 {activeTopic.summary}
               </p>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-slate-900 text-sky-300 font-mono text-xs sm:text-sm font-semibold break-words overflow-x-auto leading-relaxed">
+            <div className="p-3.5 rounded-xl bg-[#ECEAE2] border border-[#E2DFD5] text-[#1C1917] font-mono text-xs sm:text-sm font-semibold break-words overflow-x-auto leading-relaxed">
               สมการหลัก: {activeTopic.equation}
             </div>
 
             <div className="space-y-2.5">
-              <h4 className="text-sm font-bold text-slate-800">
+              <h4 className="text-sm font-bold text-[#1C1917]">
                 กลไกทางเคมีและการประยุกต์ใช้:
               </h4>
               {activeTopic.mechanismSteps.map((step, idx) => (
                 <div
                   key={idx}
-                  className="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200"
+                  className="flex items-start gap-3 p-3 rounded-xl bg-[#F4F3EE]/80 border border-[#E2DFD5]"
                 >
-                  <span className="w-6 h-6 rounded-full bg-[#0284C7] text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                  <span className="w-6 h-6 rounded-full bg-[#0D9488] text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
                     {idx + 1}
                   </span>
-                  <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">{step}</p>
+                  <p className="text-xs sm:text-sm text-[#1C1917] leading-relaxed">{step}</p>
                 </div>
               ))}
             </div>
@@ -202,27 +206,27 @@ export const Module4LearnQuiz: React.FC = () => {
       {subTab === 'quiz' && (
         <div className="space-y-5">
           {/* Score & Progress Header Card */}
-          <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+          <div className="bg-white rounded-2xl border border-[#E2DFD5] p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center">
+              <div className="w-11 h-11 rounded-2xl bg-[#CCFBF1] text-[#0D9488] flex items-center justify-center">
                 <Award className="w-6 h-6" />
               </div>
               <div>
-                <h2 className="text-base sm:text-lg font-bold text-slate-900">
+                <h2 className="text-base sm:text-lg font-bold text-[#1C1917]">
                   แบบทดสอบวัดความเข้าใจ เรื่อง กรด-เบส (10 ข้อ)
                 </h2>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-[#57534E]">
                   คลิกเลือกคำตอบเพื่อตรวจทันที พร้อมคำอธิบายวิธีคิดละเอียดทุกข้อ
                 </p>
               </div>
             </div>
 
             <div className="flex items-center gap-3">
-              <div className="px-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-right">
-                <div className="text-[11px] text-slate-500 font-semibold">คะแนนปัจจุบัน</div>
-                <div className="font-mono text-lg font-bold text-sky-700">
+              <div className="px-4 py-2 rounded-xl bg-[#ECEAE2]/70 border border-[#E2DFD5] text-right">
+                <div className="text-[11px] text-[#57534E] font-semibold">คะแนนปัจจุบัน</div>
+                <div className="font-mono text-lg font-bold text-[#0D9488]">
                   {correctCount} / {QUIZ_QUESTIONS.length}{' '}
-                  <span className="text-xs text-slate-400 font-normal">
+                  <span className="text-xs text-[#57534E] font-normal">
                     (ตอบแล้ว {answeredCount} ข้อ)
                   </span>
                 </div>
@@ -231,7 +235,7 @@ export const Module4LearnQuiz: React.FC = () => {
               <button
                 type="button"
                 onClick={handleResetQuiz}
-                className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition-colors"
+                className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-[#ECEAE2] hover:bg-[#E2DFD5] text-[#1C1917] border border-[#E2DFD5] transition-colors"
               >
                 <RotateCcw className="w-4 h-4" />
                 <span>เริ่มทำใหม่</span>
@@ -241,16 +245,16 @@ export const Module4LearnQuiz: React.FC = () => {
 
           {/* Completion Summary Banner when all 10 answered */}
           {answeredCount === QUIZ_QUESTIONS.length && (
-            <div className="bg-gradient-to-r from-sky-600 to-blue-700 rounded-2xl p-5 text-white shadow-md flex flex-wrap items-center justify-between gap-4">
+            <div className="bg-gradient-to-r from-[#1C1917] to-[#292524] rounded-2xl p-5 text-white shadow-md flex flex-wrap items-center justify-between gap-4">
               <div>
-                <div className="text-xs font-semibold uppercase tracking-wider text-sky-100">
+                <div className="text-xs font-semibold uppercase tracking-wider text-teal-300">
                   สรุปผลการทำแบบทดสอบครบ 10 ข้อ
                 </div>
                 <div className="text-xl sm:text-2xl font-bold mt-1">
                   คุณทำได้ {correctCount} เต็ม {QUIZ_QUESTIONS.length} คะแนน (
                   {Math.round((correctCount / QUIZ_QUESTIONS.length) * 100)}%)
                 </div>
-                <p className="text-xs sm:text-sm text-sky-100 mt-1">
+                <p className="text-xs sm:text-sm text-stone-200 mt-1">
                   {correctCount >= 8
                     ? 'ยอดเยี่ยมมาก! เข้าใจแนวคิดสมดุลกรด-เบส ไฮโดรลิซิส บัฟเฟอร์ และการไทเทรตอย่างแม่นยำ'
                     : correctCount >= 5
@@ -261,7 +265,7 @@ export const Module4LearnQuiz: React.FC = () => {
               <button
                 type="button"
                 onClick={handleResetQuiz}
-                className="px-4 py-2.5 rounded-xl bg-white text-sky-800 font-bold text-xs sm:text-sm shadow hover:bg-sky-50 transition-colors"
+                className="px-4 py-2.5 rounded-xl bg-[#0D9488] text-white font-bold text-xs sm:text-sm shadow hover:bg-teal-700 transition-colors"
               >
                 ทำแบบทดสอบใหม่อีกครั้ง
               </button>
@@ -278,10 +282,10 @@ export const Module4LearnQuiz: React.FC = () => {
               return (
                 <div
                   key={q.id}
-                  className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3.5"
+                  className="bg-white rounded-2xl border border-[#E2DFD5] p-5 shadow-sm space-y-3.5"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 text-xs font-bold text-sky-800 bg-sky-50 border border-sky-200 px-2.5 py-0.5 rounded-full">
+                    <span className="shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 text-xs font-bold text-teal-900 bg-[#CCFBF1] border border-teal-200 px-2.5 py-0.5 rounded-full">
                       ข้อที่ {q.id} · {q.topicBadge}
                     </span>
                     {isAnswered && (
@@ -307,7 +311,7 @@ export const Module4LearnQuiz: React.FC = () => {
                     )}
                   </div>
 
-                  <p className="text-sm sm:text-base font-bold text-slate-900 leading-relaxed">
+                  <p className="text-sm sm:text-base font-bold text-[#1C1917] leading-relaxed">
                     <SciText text={q.question} />
                   </p>
 
@@ -317,7 +321,7 @@ export const Module4LearnQuiz: React.FC = () => {
                       const isThisRight = idx === q.correctIndex;
 
                       let btnStyle =
-                        'bg-slate-50 border-slate-200 text-slate-800 hover:bg-sky-50 hover:border-sky-300';
+                        'bg-[#F4F3EE]/70 border-[#E2DFD5] text-[#1C1917] hover:bg-[#CCFBF1]/40 hover:border-[#0D9488]';
                       if (isAnswered) {
                         if (isThisRight) {
                           btnStyle =
@@ -325,7 +329,7 @@ export const Module4LearnQuiz: React.FC = () => {
                         } else if (isThisSelected && !isThisRight) {
                           btnStyle = 'bg-rose-50 border-rose-400 text-rose-950';
                         } else {
-                          btnStyle = 'bg-slate-50/50 border-slate-200 text-slate-400';
+                          btnStyle = 'bg-[#F4F3EE]/40 border-[#E2DFD5] text-[#57534E]/60';
                         }
                       }
 
@@ -347,8 +351,8 @@ export const Module4LearnQuiz: React.FC = () => {
                   </div>
 
                   {isAnswered && (
-                    <div className="p-3.5 rounded-xl bg-sky-50/80 border border-sky-200 text-xs sm:text-sm text-slate-800 leading-relaxed">
-                      <strong className="text-sky-900">เฉลยละเอียด: </strong>
+                    <div className="p-3.5 rounded-xl bg-[#ECEAE2]/75 border border-[#E2DFD5] text-xs sm:text-sm text-[#1C1917] leading-relaxed">
+                      <strong className="text-[#0D9488]">เฉลยละเอียด: </strong>
                       <SciText text={q.explanation} />
                     </div>
                   )}

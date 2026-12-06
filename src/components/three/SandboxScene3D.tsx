@@ -426,6 +426,22 @@ export const SandboxScene3D: React.FC<SandboxScene3DProps> = ({
     const particlesContainer = new THREE.Group();
     xrayGroup.add(particlesContainer);
 
+    // Dark-slate translucent interior tint visible ONLY when zoomed in X-Ray mode
+    // so glowing 3D ions pop with crisp contrast against the warm stone studio
+    const xrayTintMat = new THREE.MeshBasicMaterial({
+      color: 0x0f172a,
+      transparent: true,
+      opacity: 0.0,
+      depthWrite: false,
+      side: THREE.BackSide,
+    });
+    const xrayTintMesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(liquidRadius - 0.01, liquidRadius - 0.01, 1, 48),
+      xrayTintMat
+    );
+    xrayTintMesh.renderOrder = 2;
+    beakerGroup.add(xrayTintMesh);
+
     const sharedSphereGeo = new THREE.SphereGeometry(1, 20, 20);
     let simParticles: SimParticle[] = [];
 
@@ -742,6 +758,12 @@ export const SandboxScene3D: React.FC<SandboxScene3DProps> = ({
 
       particlesContainer.visible = true;
       particlesContainer.scale.setScalar(1.0);
+
+      // Smoothly tint beaker interior dark-slate (rgba(15, 23, 42, 0.82)) when in Particle X-Ray zoom mode
+      xrayTintMesh.scale.y = liquidMesh.scale.y;
+      xrayTintMesh.position.y = liquidMesh.position.y;
+      xrayTintMat.opacity = THREE.MathUtils.lerp(xrayTintMat.opacity, xray ? 0.82 : 0.0, 0.12);
+      xrayTintMesh.visible = xrayTintMat.opacity > 0.01;
 
       // 3. Update bouncing 3D particles across entire beaker liquid volume
       for (let i = simParticles.length - 1; i >= 0; i--) {

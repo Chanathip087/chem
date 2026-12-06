@@ -12,11 +12,12 @@ export default {
       },
       colors: {
         lab: {
-          bg: '#F8FAFC',
+          bg: '#F4F3EE',
           card: '#FFFFFF',
-          border: '#E2E8F0',
-          accent: '#0284C7',
-          accentHover: '#0369A1',
+          border: '#E2DFD5',
+          inset: '#ECEAE2',
+          accent: '#0D9488',
+          accentHover: '#0F766E',
         },
       },
     },

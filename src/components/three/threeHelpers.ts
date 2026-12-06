@@ -16,17 +16,37 @@ export const CPK_COLORS = {
 };
 
 /**
- * Create clean studio lighting + bright scientific lab bench
+ * Create a warm light-stone studio gradient texture (#EAE7DD to #DFDBD0)
+ * so glassware bevels, white H atoms, and pale indicators stand out sharply.
+ */
+function createWarmStudioBackdropTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d')!;
+  const grad = ctx.createRadialGradient(256, 210, 40, 256, 256, 390);
+  grad.addColorStop(0, '#EAE7DD');
+  grad.addColorStop(1, '#DFDBD0');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 512, 512);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Create warm editorial studio lighting + stone laboratory bench
  */
 export function setupLabEnvironment(scene: THREE.Scene, benchY = -1.6) {
-  scene.background = new THREE.Color(0xf1f5f9);
-  scene.fog = new THREE.Fog(0xf1f5f9, 14, 30);
+  scene.background = createWarmStudioBackdropTexture();
+  scene.fog = new THREE.Fog(0xe3dfd4, 15, 32);
 
-  const hemiLight = new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 1.15);
+  const hemiLight = new THREE.HemisphereLight(0xfffbf2, 0xd6d1c4, 1.2);
   hemiLight.position.set(0, 10, 0);
   scene.add(hemiLight);
 
-  const keyLight = new THREE.DirectionalLight(0xffffff, 1.35);
+  const keyLight = new THREE.DirectionalLight(0xfff8ec, 1.38);
   keyLight.position.set(5, 9, 6);
   keyLight.castShadow = true;
   keyLight.shadow.mapSize.width = 1024;
@@ -41,22 +61,22 @@ export function setupLabEnvironment(scene: THREE.Scene, benchY = -1.6) {
   keyLight.shadow.bias = -0.0005;
   scene.add(keyLight);
 
-  const fillLight = new THREE.DirectionalLight(0xe0f2fe, 0.65);
+  const fillLight = new THREE.DirectionalLight(0xf3efe4, 0.7);
   fillLight.position.set(-6, 4, -4);
   scene.add(fillLight);
 
-  const rimLight = new THREE.PointLight(0x38bdf8, 0.45, 18);
+  const rimLight = new THREE.PointLight(0x99f6e4, 0.35, 18);
   rimLight.position.set(0, 4, -5);
   scene.add(rimLight);
 
-  // Clean reflective laboratory bench surface
+  // Clean warm reflective stone laboratory bench surface
   const benchGeo = new THREE.CylinderGeometry(9, 9, 0.25, 64);
   const benchMat = new THREE.MeshPhysicalMaterial({
-    color: 0xe2e8f0,
-    roughness: 0.22,
-    metalness: 0.06,
-    clearcoat: 0.45,
-    clearcoatRoughness: 0.2,
+    color: 0xdcd7ca,
+    roughness: 0.26,
+    metalness: 0.05,
+    clearcoat: 0.38,
+    clearcoatRoughness: 0.22,
   });
   const bench = new THREE.Mesh(benchGeo, benchMat);
   bench.position.y = benchY - 0.125;
@@ -64,7 +84,7 @@ export function setupLabEnvironment(scene: THREE.Scene, benchY = -1.6) {
   scene.add(bench);
 
   // Subtle concentric grid ring on bench for spatial depth
-  const gridHelper = new THREE.PolarGridHelper(6.5, 12, 6, 64, 0xcbd5e1, 0xdbeafe);
+  const gridHelper = new THREE.PolarGridHelper(6.5, 12, 6, 64, 0xc7c2b4, 0xd6d2c4);
   gridHelper.position.y = benchY + 0.008;
   (gridHelper.material as THREE.Material).depthWrite = false;
   scene.add(gridHelper);
@@ -261,6 +281,9 @@ export function updateCylinderBond(
  * Deeply dispose all geometries, materials, and textures in a Three.js scene
  */
 export function disposeSceneGraph(root: THREE.Object3D) {
+  if (root instanceof THREE.Scene && root.background instanceof THREE.Texture) {
+    root.background.dispose();
+  }
   root.traverse((obj) => {
     if (obj instanceof THREE.Mesh || obj instanceof THREE.Line || obj instanceof THREE.Points) {
       if (obj.geometry) {

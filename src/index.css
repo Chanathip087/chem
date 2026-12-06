@@ -2,11 +2,24 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --lab-bg: #F4F3EE;
+  --lab-card: #FFFFFF;
+  --lab-border: #E2DFD5;
+  --lab-inset: #ECEAE2;
+  --lab-text: #1C1917;
+  --lab-text-muted: #57534E;
+  --lab-teal: #0D9488;
+  --lab-teal-soft: #CCFBF1;
+  --accent-color: #0D9488;
+  --accent-soft: rgba(13, 148, 136, 0.10);
+}
+
 @layer base {
   body {
     font-family: 'Noto Sans Thai', 'Inter', system-ui, -apple-system, sans-serif;
-    background-color: #F8FAFC;
-    color: #0F172A;
+    background-color: var(--lab-bg);
+    color: var(--lab-text);
     line-height: 1.65;
     overflow-wrap: break-word;
     overflow-x: hidden;
@@ -26,26 +39,27 @@
   display: none;
 }
 
-/* Custom clean laboratory scrollbars */
+/* Warm Editorial Laboratory scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #F1F5F9;
+  background: #ECEAE2;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #CBD5E1;
+  background: #C7C2B4;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94A3B8;
+  background: #A8A29E;
 }
 
-/* Custom range slider styling */
+/* pH-Reactive range slider styling */
 input[type='range'] {
-  accent-color: #0284C7;
+  accent-color: var(--accent-color);
+  transition: accent-color 0.5s ease;
 }

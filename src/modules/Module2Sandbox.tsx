@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Beaker,
   Droplets,
@@ -12,7 +12,6 @@ import { CHEMICALS, INDICATORS } from '../chemistry/data';
 import {
   calculateSandboxEquilibrium,
   getIndicatorVisual,
-  getSemanticPhColor,
 } from '../chemistry/engine';
 import { SciNotation } from '../components/SciNotation';
 import {
@@ -21,6 +20,7 @@ import {
   IndicatorId,
 } from '../chemistry/types';
 import { DropBurstSignal, SandboxScene3D } from '../components/three/SandboxScene3D';
+import { usePhTheme } from '../context/PhThemeContext';
 
 const CATEGORY_TABS: { id: ChemicalCategory; label: string }[] = [
   { id: 'acids', label: 'กรดแก่/อ่อน' },
@@ -71,7 +71,12 @@ export const Module2Sandbox: React.FC = () => {
     [indicatorId, equilibrium.pH]
   );
 
-  const phBadgeColor = getSemanticPhColor(equilibrium.pH);
+  const { setLivePh, accentColor, accentSoft } = usePhTheme();
+
+  useEffect(() => {
+    setLivePh(equilibrium.pH);
+    return () => setLivePh(null);
+  }, [equilibrium.pH, setLivePh]);
 
   const handleSelectCategory = (cat: ChemicalCategory) => {
     setCategory(cat);
@@ -103,24 +108,38 @@ export const Module2Sandbox: React.FC = () => {
     <div className="max-w-[1600px] mx-auto px-4 py-4">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
         {/* LEFT 67% (8 cols): 3D Beaker & Particle X-Ray Viewport */}
-        <div className="lg:col-span-8 relative bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col min-h-[540px] lg:min-h-[680px]">
+        <div
+          className="lg:col-span-8 relative bg-white rounded-2xl border overflow-hidden flex flex-col min-h-[540px] lg:min-h-[680px] transition-all duration-500"
+          style={{
+            borderColor: '#E2DFD5',
+            boxShadow: `0 0 0 1px ${accentSoft}, 0 14px 36px -12px ${accentSoft}, 0 2px 6px rgba(28, 25, 23, 0.06)`,
+          }}
+        >
+          {/* Subtle pH-Reactive Radial Ambient Glow Rim */}
+          <div
+            className="pointer-events-none absolute inset-0 z-[1] transition-all duration-500"
+            style={{
+              background: `radial-gradient(circle at 50% 0%, ${accentSoft} 0%, transparent 55%)`,
+            }}
+          />
+
           {/* Top Floating HUD */}
           <div className="absolute top-3.5 left-3.5 right-3.5 z-10 flex flex-wrap items-start justify-between gap-2 pointer-events-none">
             {/* Live Chemical & pH Floating Badge */}
             <div className="flex flex-wrap items-center gap-2 pointer-events-auto">
-              <div className="bg-white/95 backdrop-blur-md px-3.5 py-2 rounded-xl border border-slate-200 shadow-sm flex items-center gap-3">
+              <div className="bg-white/95 backdrop-blur-md px-3.5 py-2 rounded-xl border border-[#E2DFD5] shadow-sm flex items-center gap-3">
                 <div>
-                  <div className="text-[11px] font-semibold text-slate-500">
+                  <div className="text-[11px] font-semibold text-[#57534E]">
                     {activeChemical.badgeText}
                   </div>
-                  <div className="text-sm font-bold text-slate-900">
+                  <div className="text-sm font-bold text-[#1C1917]">
                     <span className="font-mono">{activeChemical.formula}</span> ·{' '}
                     {activeChemical.thaiName}
                   </div>
                 </div>
                 <div
-                  className="px-3 py-1 rounded-lg text-white font-mono font-bold text-sm shadow-sm"
-                  style={{ backgroundColor: phBadgeColor }}
+                  className="px-3 py-1 rounded-lg text-white font-mono font-bold text-sm shadow-sm transition-colors duration-500"
+                  style={{ backgroundColor: accentColor }}
                 >
                   pH {equilibrium.pH.toFixed(2)}
                 </div>
@@ -130,7 +149,7 @@ export const Module2Sandbox: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setLitmusDipSeq((s) => s + 1)}
-                className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white/95 hover:bg-amber-50 text-slate-800 border border-slate-200 hover:border-amber-300 shadow-sm transition-all"
+                className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white/95 hover:bg-[#ECEAE2] text-[#1C1917] border border-[#E2DFD5] shadow-sm transition-all"
               >
                 <TestTube2 className="w-4 h-4 text-amber-600" />
                 <span>จุ่มกระดาษลิตมัส</span>
@@ -139,14 +158,14 @@ export const Module2Sandbox: React.FC = () => {
 
             {/* Prominent View Mode Switch (Macro vs Particle X-Ray) + Camera Reset */}
             <div className="flex items-center gap-2 pointer-events-auto">
-              <div className="bg-white/95 backdrop-blur-md p-1 rounded-xl border border-slate-200 shadow-sm flex items-center gap-1">
+              <div className="bg-[#ECEAE2]/95 backdrop-blur-md p-1 rounded-xl border border-[#E2DFD5] shadow-sm flex items-center gap-1">
                 <button
                   type="button"
                   onClick={() => setIsXRayMode(false)}
                   className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                     !isXRayMode
-                      ? 'bg-[#0284C7] text-white shadow-sm'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-[#1C1917] text-white shadow-sm'
+                      : 'text-[#57534E] hover:text-[#1C1917]'
                   }`}
                 >
                   <Beaker className="w-3.5 h-3.5" />
@@ -157,8 +176,8 @@ export const Module2Sandbox: React.FC = () => {
                   onClick={() => setIsXRayMode(true)}
                   className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                     isXRayMode
-                      ? 'bg-[#0284C7] text-white shadow-sm'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-[#1C1917] text-white shadow-sm'
+                      : 'text-[#57534E] hover:text-[#1C1917]'
                   }`}
                 >
                   <Microscope className="w-3.5 h-3.5" />
@@ -169,10 +188,10 @@ export const Module2Sandbox: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setResetCamTrigger((c) => c + 1)}
-                className="p-2 rounded-xl bg-white/95 hover:bg-white text-slate-700 border border-slate-200 shadow-sm transition-colors"
+                className="p-2 rounded-xl bg-white/95 hover:bg-white text-[#1C1917] border border-[#E2DFD5] shadow-sm transition-colors"
                 title="รีเซ็ตมุมกล้อง"
               >
-                <Video className="w-4 h-4 text-sky-600" />
+                <Video className="w-4 h-4 transition-colors duration-500" style={{ color: accentColor }} />
               </button>
             </div>
           </div>
@@ -192,11 +211,11 @@ export const Module2Sandbox: React.FC = () => {
           </div>
 
           {/* Bottom Floating Legend / Litmus & X-Ray Particle Guide */}
-          <div className="border-t border-slate-200 bg-slate-50/95 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div className="border-t border-[#E2DFD5] bg-[#ECEAE2]/90 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
             {isXRayMode ? (
               <div className="flex flex-wrap items-center gap-2 text-xs">
-                <span className="font-bold text-sky-800 bg-sky-100 px-2 py-0.5 rounded-md">
-                  🔬 ภายในกล่องซูมอนุภาค:
+                <span className="font-bold text-[#1C1917] bg-white border border-[#E2DFD5] px-2 py-0.5 rounded-md">
+                  🔬 อนุภาคภายในบีกเกอร์:
                 </span>
                 {activeChemical.particleLabels.intact && (
                   <span className="inline-flex items-center gap-1.5 bg-white px-2.5 py-0.5 rounded-md border border-slate-200 font-medium text-slate-700">
@@ -276,8 +295,8 @@ export const Module2Sandbox: React.FC = () => {
         {/* RIGHT 33% (4 cols): Controls & Live Equilibrium Data Sidebar */}
         <div className="lg:col-span-4 flex flex-col gap-3.5 lg:max-h-[calc(100vh-96px)] lg:overflow-y-auto pr-0.5">
           {/* 1. Category & Chemical Selector */}
-          <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
-            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4 gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
+          <div className="bg-white rounded-2xl border border-[#E2DFD5] p-4 shadow-sm space-y-3">
+            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4 gap-1 bg-[#ECEAE2] p-1 rounded-xl border border-[#E2DFD5]">
               {CATEGORY_TABS.map((tab) => (
                 <button
                   key={tab.id}
@@ -285,8 +304,8 @@ export const Module2Sandbox: React.FC = () => {
                   onClick={() => handleSelectCategory(tab.id)}
                   className={`py-1.5 px-2 rounded-lg text-xs font-bold leading-snug whitespace-nowrap transition-all ${
                     category === tab.id
-                      ? 'bg-[#0284C7] text-white shadow-sm'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-[#1C1917] text-white shadow-sm'
+                      : 'text-[#57534E] hover:text-[#1C1917]'
                   }`}
                 >
                   {tab.label}
@@ -295,7 +314,7 @@ export const Module2Sandbox: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">
+              <label className="block text-xs font-bold text-[#1C1917] mb-1.5">
                 เลือกสารเคมีตัวอย่าง:
               </label>
               <div className="grid grid-cols-1 gap-1.5">
@@ -310,19 +329,24 @@ export const Module2Sandbox: React.FC = () => {
                         setHclDrops(0);
                         setNaohDrops(0);
                       }}
-                      className={`flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-left transition-all ${
+                      className={`flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-left transition-all duration-300 ${
                         selected
-                          ? 'bg-sky-50 border-sky-400 text-sky-950 shadow-sm'
-                          : 'bg-slate-50/70 border-slate-200 text-slate-700 hover:bg-slate-100'
+                          ? 'text-[#1C1917] shadow-sm'
+                          : 'bg-[#F4F3EE]/70 border-[#E2DFD5] text-[#57534E] hover:bg-[#ECEAE2]'
                       }`}
+                      style={
+                        selected
+                          ? { backgroundColor: accentSoft, borderColor: accentColor }
+                          : undefined
+                      }
                     >
                       <div className="min-w-0 leading-snug">
-                        <span className="font-mono font-bold text-xs sm:text-sm">
+                        <span className="font-mono font-bold text-xs sm:text-sm text-[#1C1917]">
                           {chem.formula}
                         </span>
-                        <span className="text-xs text-slate-600 ml-2 break-words">{chem.thaiName}</span>
+                        <span className="text-xs text-[#57534E] ml-2 break-words">{chem.thaiName}</span>
                       </div>
-                      <span className="shrink-0 whitespace-nowrap text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600">
+                      <span className="shrink-0 whitespace-nowrap text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white border border-[#E2DFD5] text-[#57534E]">
                         {chem.subType.includes('strong')
                           ? 'แก่'
                           : chem.subType.includes('weak')
@@ -339,8 +363,8 @@ export const Module2Sandbox: React.FC = () => {
 
             {/* Physiological Blood Ratio Quick Toggle when Blood Buffer is selected */}
             {chemicalId === 'buffer_blood' && (
-              <div className="pt-2 border-t border-slate-100 flex flex-col gap-2">
-                <span className="text-xs font-semibold text-slate-700">
+              <div className="pt-2 border-t border-[#ECEAE2] flex flex-col gap-2">
+                <span className="text-xs font-semibold text-[#1C1917]">
                   สัดส่วนเริ่มต้น [HCO₃⁻] : [H₂CO₃]
                 </span>
                 <div className="grid grid-cols-2 gap-1.5">
@@ -353,8 +377,8 @@ export const Module2Sandbox: React.FC = () => {
                     }}
                     className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border leading-snug ${
                       !bloodPhysioRatio
-                        ? 'bg-sky-600 text-white border-sky-600'
-                        : 'bg-white text-slate-600 border-slate-200'
+                        ? 'bg-[#1C1917] text-white border-[#1C1917]'
+                        : 'bg-white text-[#57534E] border-[#E2DFD5]'
                     }`}
                   >
                     1 : 1 (pH 6.10)
@@ -369,7 +393,7 @@ export const Module2Sandbox: React.FC = () => {
                     className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border leading-snug ${
                       bloodPhysioRatio
                         ? 'bg-rose-600 text-white border-rose-600'
-                        : 'bg-white text-slate-600 border-slate-200'
+                        : 'bg-white text-[#57534E] border-[#E2DFD5]'
                     }`}
                   >
                     เลือดจริง 20 : 1 (pH 7.40)
@@ -380,11 +404,18 @@ export const Module2Sandbox: React.FC = () => {
           </div>
 
           {/* 2. Concentration & Dilution Sliders */}
-          <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3.5">
+          <div className="bg-white rounded-2xl border border-[#E2DFD5] p-4 shadow-sm space-y-3.5">
             <div>
               <div className="flex flex-wrap items-center justify-between gap-1 text-xs mb-1">
-                <span className="font-bold text-slate-700">ความเข้มข้นเริ่มต้น (C₀)</span>
-                <span className="shrink-0 whitespace-nowrap font-mono font-bold text-sky-700 bg-sky-50 px-2 py-0.5 rounded border border-sky-200">
+                <span className="font-bold text-[#1C1917]">ความเข้มข้นเริ่มต้น (C₀)</span>
+                <span
+                  className="shrink-0 whitespace-nowrap font-mono font-bold px-2 py-0.5 rounded border transition-colors duration-500"
+                  style={{
+                    color: accentColor,
+                    backgroundColor: accentSoft,
+                    borderColor: accentColor,
+                  }}
+                >
                   {concentrationM.toFixed(2)} mol/dm³
                 </span>
               </div>
@@ -397,7 +428,7 @@ export const Module2Sandbox: React.FC = () => {
                 onChange={(e) => setConcentrationM(parseFloat(e.target.value))}
                 className="w-full cursor-pointer"
               />
-              <div className="flex justify-between text-[10px] font-mono text-slate-400">
+              <div className="flex justify-between text-[10px] font-mono text-[#57534E]">
                 <span>0.01 M</span>
                 <span>0.50 M</span>
                 <span>1.00 M</span>
@@ -406,11 +437,14 @@ export const Module2Sandbox: React.FC = () => {
 
             <div>
               <div className="flex flex-wrap items-center justify-between gap-1 text-xs mb-1">
-                <span className="font-bold text-slate-700 flex items-center gap-1">
-                  <Droplets className="w-3.5 h-3.5 text-sky-500 shrink-0" />
+                <span className="font-bold text-[#1C1917] flex items-center gap-1">
+                  <Droplets
+                    className="w-3.5 h-3.5 shrink-0 transition-colors duration-500"
+                    style={{ color: accentColor }}
+                  />
                   เติมน้ำกลั่นเจือจาง (บนฐาน 100 mL)
                 </span>
-                <span className="shrink-0 whitespace-nowrap font-mono font-semibold text-slate-700">
+                <span className="shrink-0 whitespace-nowrap font-mono font-semibold text-[#1C1917]">
                   +{addedWaterMl} mL (รวม {100 + addedWaterMl} mL)
                 </span>
               </div>
@@ -423,9 +457,9 @@ export const Module2Sandbox: React.FC = () => {
                 onChange={(e) => setAddedWaterMl(parseInt(e.target.value, 10))}
                 className="w-full cursor-pointer"
               />
-              <div className="text-[11px] text-slate-500 mt-0.5">
+              <div className="text-[11px] text-[#57534E] mt-0.5">
                 ความเข้มข้นสุทธิหลังเจือจาง:{' '}
-                <span className="font-mono font-semibold text-slate-800">
+                <span className="font-mono font-semibold text-[#1C1917]">
                   {equilibrium.effectiveConcentration.toFixed(4)} M
                 </span>
               </div>
@@ -434,9 +468,9 @@ export const Module2Sandbox: React.FC = () => {
 
           {/* 3. BUFFER ACTION & PURE WATER COMPARISON BOX */}
           {category === 'buffers' && equilibrium.bufferInfo && (
-            <div className="bg-white rounded-2xl border-2 border-sky-200 p-4 shadow-sm space-y-3">
+            <div className="bg-white rounded-2xl border-2 border-[#E2DFD5] p-4 shadow-sm space-y-3">
               <div className="flex items-center justify-between">
-                <h3 className="text-xs sm:text-sm font-bold text-slate-900">
+                <h3 className="text-xs sm:text-sm font-bold text-[#1C1917]">
                   ทดสอบความจุบัฟเฟอร์ (หยดละ 0.5 mL, 1.0 M)
                 </h3>
                 <button
@@ -445,7 +479,7 @@ export const Module2Sandbox: React.FC = () => {
                     setHclDrops(0);
                     setNaohDrops(0);
                   }}
-                  className="flex items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-slate-800"
+                  className="flex items-center gap-1 text-[11px] font-semibold text-[#57534E] hover:text-[#1C1917]"
                 >
                   <RotateCcw className="w-3 h-3" />
                   <span>รีเซ็ตหยด</span>
@@ -527,19 +561,25 @@ export const Module2Sandbox: React.FC = () => {
 
               {/* Side-by-side Pure Water Comparison */}
               <div className="grid grid-cols-2 gap-2 pt-1">
-                <div className="p-2.5 rounded-xl bg-sky-50 border border-sky-200">
-                  <div className="text-[11px] font-bold text-sky-900">ในสารละลายบัฟเฟอร์นี้</div>
-                  <div className="font-mono text-base font-bold text-sky-700 mt-0.5">
+                <div
+                  className="p-2.5 rounded-xl border transition-colors duration-500"
+                  style={{ backgroundColor: accentSoft, borderColor: accentColor }}
+                >
+                  <div className="text-[11px] font-bold text-[#1C1917]">ในสารละลายบัฟเฟอร์นี้</div>
+                  <div
+                    className="font-mono text-base font-bold mt-0.5 transition-colors duration-500"
+                    style={{ color: accentColor }}
+                  >
                     pH {equilibrium.pH.toFixed(2)}
                   </div>
-                  <div className="text-[10px] font-mono text-sky-800">
+                  <div className="text-[10px] font-mono text-[#57534E]">
                     ΔpH = {equilibrium.bufferInfo.bufferDeltaPh >= 0 ? '+' : ''}
                     {equilibrium.bufferInfo.bufferDeltaPh.toFixed(2)}
                   </div>
                 </div>
-                <div className="p-2.5 rounded-xl bg-slate-100 border border-slate-300">
-                  <div className="text-[11px] font-bold text-slate-700">เทียบกับน้ำบริสุทธิ์</div>
-                  <div className="font-mono text-base font-bold text-slate-900 mt-0.5">
+                <div className="p-2.5 rounded-xl bg-[#ECEAE2] border border-[#E2DFD5]">
+                  <div className="text-[11px] font-bold text-[#57534E]">เทียบกับน้ำบริสุทธิ์</div>
+                  <div className="font-mono text-base font-bold text-[#1C1917] mt-0.5">
                     pH {equilibrium.bufferInfo.pureWaterPh.toFixed(2)}
                   </div>
                   <div className="text-[10px] font-mono text-rose-700 font-semibold">
@@ -552,8 +592,8 @@ export const Module2Sandbox: React.FC = () => {
           )}
 
           {/* 4. Indicator Selector + pH Color Bar */}
-          <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5">
-            <label className="block text-xs font-bold text-slate-700">
+          <div className="bg-white rounded-2xl border border-[#E2DFD5] p-4 shadow-sm space-y-2.5">
+            <label className="block text-xs font-bold text-[#1C1917]">
               อินดิเคเตอร์ในบีกเกอร์:
             </label>
             <div className="grid grid-cols-2 gap-1.5">
@@ -562,11 +602,16 @@ export const Module2Sandbox: React.FC = () => {
                   key={ind.id}
                   type="button"
                   onClick={() => setIndicatorId(ind.id)}
-                  className={`px-2.5 py-2 rounded-xl border text-left text-xs font-semibold transition-all ${
+                  className={`px-2.5 py-2 rounded-xl border text-left text-xs font-semibold transition-all duration-300 ${
                     indicatorId === ind.id
-                      ? 'bg-sky-50 border-sky-400 text-sky-950'
-                      : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+                      ? 'text-[#1C1917]'
+                      : 'bg-[#F4F3EE]/70 border-[#E2DFD5] text-[#57534E] hover:bg-[#ECEAE2]'
                   }`}
+                  style={
+                    indicatorId === ind.id
+                      ? { backgroundColor: accentSoft, borderColor: accentColor }
+                      : undefined
+                  }
                 >
                   {ind.thaiName}
                 </button>
@@ -575,15 +620,15 @@ export const Module2Sandbox: React.FC = () => {
 
             {/* Visual pH 0-14 Spectrum Bar with Live Pointer */}
             <div className="pt-1.5">
-              <div className="relative h-3.5 rounded-full overflow-hidden border border-slate-200 bg-gradient-to-r from-red-600 via-amber-400 via-emerald-500 via-sky-500 to-purple-700">
+              <div className="relative h-3.5 rounded-full overflow-hidden border border-[#E2DFD5] bg-gradient-to-r from-red-600 via-amber-400 via-emerald-500 via-sky-500 to-purple-700">
                 <div
-                  className="absolute top-0 bottom-0 w-1.5 bg-white border border-slate-900 rounded-sm shadow"
+                  className="absolute top-0 bottom-0 w-1.5 bg-white border border-[#1C1917] rounded-sm shadow"
                   style={{
                     left: `calc(${Math.min(100, Math.max(0, (equilibrium.pH / 14) * 100))}% - 3px)`,
                   }}
                 />
               </div>
-              <div className="flex justify-between text-[10px] font-mono text-slate-500 mt-1">
+              <div className="flex justify-between text-[10px] font-mono text-[#57534E] mt-1">
                 <span>0 (กรดแก่)</span>
                 <span>7 (กลาง)</span>
                 <span>14 (เบสแก่)</span>
@@ -592,9 +637,9 @@ export const Module2Sandbox: React.FC = () => {
           </div>
 
           {/* 5. Live Chemical Equilibrium Data Card */}
-          <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+          <div className="bg-white rounded-2xl border border-[#E2DFD5] p-4 shadow-sm space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-xs sm:text-sm font-bold text-slate-800">
+              <h3 className="text-xs sm:text-sm font-bold text-[#1C1917]">
                 ข้อมูลสมดุลเคมีที่ 25°C (คำนวณแม่นยำ)
               </h3>
               <span
@@ -603,7 +648,7 @@ export const Module2Sandbox: React.FC = () => {
                     ? 'bg-red-50 text-red-700 border border-red-200'
                     : equilibrium.natureThai === 'เบส'
                     ? 'bg-blue-50 text-blue-700 border border-blue-200'
-                    : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                    : 'bg-[#CCFBF1] text-teal-900 border border-teal-200'
                 }`}
               >
                 ฤทธิ์เป็น{equilibrium.natureThai}
@@ -611,18 +656,21 @@ export const Module2Sandbox: React.FC = () => {
             </div>
 
             <div className="grid grid-cols-2 gap-2">
-              <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                <div className="text-[11px] text-slate-500">ค่า pH / pOH</div>
-                <div className="font-mono text-sm font-bold text-slate-900 mt-0.5">
-                  {equilibrium.pH.toFixed(2)} <span className="text-slate-400">/</span>{' '}
+              <div className="p-2.5 rounded-xl bg-[#F4F3EE]/80 border border-[#E2DFD5]">
+                <div className="text-[11px] text-[#57534E]">ค่า pH / pOH</div>
+                <div className="font-mono text-sm font-bold text-[#1C1917] mt-0.5">
+                  {equilibrium.pH.toFixed(2)} <span className="text-[#57534E]/60">/</span>{' '}
                   {equilibrium.pOH.toFixed(2)}
                 </div>
               </div>
-              <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                <div className="text-[11px] text-slate-500">
+              <div className="p-2.5 rounded-xl bg-[#F4F3EE]/80 border border-[#E2DFD5]">
+                <div className="text-[11px] text-[#57534E]">
                   {category === 'salts' ? '% ไฮโดรลิซิส' : '% การแตกตัว'}
                 </div>
-                <div className="font-mono text-sm font-bold text-sky-700 mt-0.5">
+                <div
+                  className="font-mono text-sm font-bold mt-0.5 transition-colors duration-500"
+                  style={{ color: accentColor }}
+                >
                   {equilibrium.percentIonization >= 99.9
                     ? '100%'
                     : equilibrium.percentIonization === 0
@@ -630,37 +678,37 @@ export const Module2Sandbox: React.FC = () => {
                     : `${equilibrium.percentIonization.toFixed(3)}%`}
                 </div>
               </div>
-              <div className="p-2.5 rounded-xl bg-red-50/50 border border-red-100">
+              <div className="p-2.5 rounded-xl bg-red-50/50 border border-red-200/70">
                 <div className="text-[11px] text-red-800 font-medium">[H₃O⁺] (mol/dm³)</div>
-                <div className="font-mono text-xs font-bold text-slate-900 mt-0.5">
+                <div className="font-mono text-xs font-bold text-[#1C1917] mt-0.5">
                   <SciNotation value={equilibrium.h3oPlus} />
                 </div>
               </div>
-              <div className="p-2.5 rounded-xl bg-blue-50/50 border border-blue-100">
+              <div className="p-2.5 rounded-xl bg-blue-50/50 border border-blue-200/70">
                 <div className="text-[11px] text-blue-800 font-medium">[OH⁻] (mol/dm³)</div>
-                <div className="font-mono text-xs font-bold text-slate-900 mt-0.5">
+                <div className="font-mono text-xs font-bold text-[#1C1917] mt-0.5">
                   <SciNotation value={equilibrium.ohMinus} />
                 </div>
               </div>
             </div>
 
             {equilibrium.constantLabel && equilibrium.constantValue !== undefined && (
-              <div className="flex items-center justify-between px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs">
-                <span className="text-slate-600 font-medium">
+              <div className="flex items-center justify-between px-3 py-1.5 rounded-lg bg-[#ECEAE2]/75 border border-[#E2DFD5] text-xs">
+                <span className="text-[#57534E] font-medium">
                   ค่าคงที่สมดุล ({equilibrium.constantLabel}):
                 </span>
-                <span className="font-mono font-bold text-slate-900">
+                <span className="font-mono font-bold text-[#1C1917]">
                   <SciNotation value={equilibrium.constantValue} />
                 </span>
               </div>
             )}
 
-            <div className="p-2.5 rounded-xl bg-sky-50/70 border border-sky-100">
-              <div className="text-[10px] font-semibold text-sky-800 mb-0.5">สมการเคมีในสารละลาย:</div>
-              <div className="font-mono text-xs font-bold text-slate-900 break-words leading-relaxed">
+            <div className="p-2.5 rounded-xl bg-[#ECEAE2]/75 border border-[#E2DFD5]">
+              <div className="text-[10px] font-semibold text-[#57534E] mb-0.5">สมการเคมีในสารละลาย:</div>
+              <div className="font-mono text-xs font-bold text-[#1C1917] break-words leading-relaxed">
                 {equilibrium.equation}
               </div>
-              <p className="text-[11px] text-slate-600 mt-1.5 leading-relaxed">
+              <p className="text-[11px] text-[#57534E] mt-1.5 leading-relaxed">
                 {activeChemical.description}
               </p>
             </div>
