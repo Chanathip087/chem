@@ -1,8 +1,7 @@
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import {
   Award,
   BookOpen,
-  Calculator,
   CheckCircle2,
   Globe2,
   HelpCircle,
@@ -13,109 +12,21 @@ import {
 } from 'lucide-react';
 import {
   FORMULA_CARDS,
-  KW,
-  PKW,
   QUIZ_QUESTIONS,
   REAL_WORLD_TOPICS,
 } from '../chemistry/data';
-import {
-  formatScientific,
-  getSemanticPhColor,
-  solveQuadraticWeak,
-} from '../chemistry/engine';
-import { SciNotation, SciText } from '../components/SciNotation';
+import { SciText } from '../components/SciNotation';
 
 type SubTabId = 'formulas' | 'realworld' | 'quiz';
-type CalcMode = 'strong_acid' | 'strong_base' | 'weak_acid' | 'weak_base' | 'buffer';
 
 export const Module4LearnQuiz: React.FC = () => {
   const [subTab, setSubTab] = useState<SubTabId>('formulas');
-
-  // Built-in Local pH Calculator State
-  const [calcMode, setCalcMode] = useState<CalcMode>('weak_acid');
-  const [concInput, setConcInput] = useState<string>('0.10');
-  const [kInput, setKInput] = useState<string>('1.8e-5');
-  const [pkaInput, setPkaInput] = useState<string>('4.74');
-  const [conjSaltInput, setConjSaltInput] = useState<string>('0.15');
 
   // Real-World Interactive Topic Selection
   const [selectedTopicId, setSelectedTopicId] = useState<string>(REAL_WORLD_TOPICS[0].id);
 
   // Quiz State: map of questionId -> selectedOptionIndex
   const [selectedAnswers, setSelectedAnswers] = useState<Record<number, number>>({});
-
-  // Local Calculator Computation
-  const calcResult = useMemo(() => {
-    const c = Math.max(1e-9, parseFloat(concInput) || 0.1);
-    const k = Math.max(1e-14, parseFloat(kInput) || 1.8e-5);
-    const pka = parseFloat(pkaInput) || 4.74;
-    const cSalt = Math.max(1e-9, parseFloat(conjSaltInput) || 0.1);
-
-    let h3o = 1e-7;
-    let oh = 1e-7;
-    let pct = 100;
-    let stepsThai: string[] = [];
-
-    if (calcMode === 'strong_acid') {
-      h3o = (c + Math.sqrt(c * c + 4 * KW)) / 2;
-      oh = KW / h3o;
-      pct = 100;
-      const ph = -Math.log10(h3o);
-      stepsThai = [
-        `กรดแก่แตกตัว 100%: [H₃O⁺] ≈ C = ${formatScientific(h3o)} mol/dm³`,
-        `pH = −log(${formatScientific(h3o)}) = ${ph.toFixed(2)}`,
-        `pOH = 14.00 − ${ph.toFixed(2)} = ${(PKW - ph).toFixed(2)}`,
-      ];
-    } else if (calcMode === 'strong_base') {
-      oh = (c + Math.sqrt(c * c + 4 * KW)) / 2;
-      h3o = KW / oh;
-      pct = 100;
-      const poh = -Math.log10(oh);
-      const ph = PKW - poh;
-      stepsThai = [
-        `เบสแก่แตกตัว 100%: [OH⁻] ≈ C = ${formatScientific(oh)} mol/dm³`,
-        `pOH = −log(${formatScientific(oh)}) = ${poh.toFixed(2)}`,
-        `pH = 14.00 − ${poh.toFixed(2)} = ${ph.toFixed(2)}`,
-      ];
-    } else if (calcMode === 'weak_acid') {
-      const x = solveQuadraticWeak(k, c);
-      h3o = Math.max(x, 1e-7);
-      oh = KW / h3o;
-      pct = Math.min(100, (x / c) * 100);
-      const ph = -Math.log10(h3o);
-      stepsThai = [
-        `แก้สมการกำลังสองแม่นยำ: [H₃O⁺] = (−Kₐ + √(Kₐ² + 4·Kₐ·C)) / 2 = ${formatScientific(h3o)} M`,
-        `ร้อยละการแตกตัว = ([H₃O⁺] / C) × 100 = ${pct.toFixed(3)}%`,
-        `pH = −log(${formatScientific(h3o)}) = ${ph.toFixed(2)}`,
-      ];
-    } else if (calcMode === 'weak_base') {
-      const x = solveQuadraticWeak(k, c);
-      oh = Math.max(x, 1e-7);
-      h3o = KW / oh;
-      pct = Math.min(100, (x / c) * 100);
-      const poh = -Math.log10(oh);
-      const ph = PKW - poh;
-      stepsThai = [
-        `แก้สมการกำลังสองแม่นยำ: [OH⁻] = (−K_b + √(K_b² + 4·K_b·C)) / 2 = ${formatScientific(oh)} M`,
-        `pOH = −log(${formatScientific(oh)}) = ${poh.toFixed(2)}`,
-        `pH = 14.00 − ${poh.toFixed(2)} = ${ph.toFixed(2)}`,
-      ];
-    } else {
-      const ph = Math.max(0, Math.min(14, pka + Math.log10(cSalt / c)));
-      h3o = Math.pow(10, -ph);
-      oh = KW / h3o;
-      pct = (h3o / c) * 100;
-      stepsThai = [
-        `สมการแฮนเดอร์สัน-แฮสเซลบาล์ก: pH = pKₐ + log([เกลือคู่เบส] / [กรดอ่อน])`,
-        `pH = ${pka.toFixed(2)} + log(${cSalt} / ${c}) = ${pka.toFixed(2)} + (${Math.log10(cSalt / c).toFixed(2)}) = ${ph.toFixed(2)}`,
-        `[H₃O⁺] = 10⁻ᵖᴴ = ${formatScientific(h3o)} mol/dm³`,
-      ];
-    }
-
-    const pH = Math.max(0, Math.min(14, -Math.log10(h3o)));
-    const pOH = PKW - pH;
-    return { pH, pOH, h3o, oh, pct, stepsThai };
-  }, [calcMode, concInput, kInput, pkaInput, conjSaltInput]);
 
   // Quiz Stats
   const answeredCount = Object.keys(selectedAnswers).length;
@@ -149,8 +60,8 @@ export const Module4LearnQuiz: React.FC = () => {
                 : 'text-slate-600 hover:bg-slate-100'
             }`}
           >
-            <Calculator className="w-4 h-4" />
-            <span>1. คลังสูตรและเครื่องคิดเลข pH</span>
+            <BookOpen className="w-4 h-4" />
+            <span>1. คลังสูตรกรด-เบส</span>
           </button>
 
           <button
@@ -195,170 +106,10 @@ export const Module4LearnQuiz: React.FC = () => {
       </div>
 
       {/* ===================================================================== */}
-      {/* SUB-TAB 1: FORMULA BANK + INTERACTIVE PH CALCULATOR                   */}
+      {/* SUB-TAB 1: FORMULA BANK                                               */}
       {/* ===================================================================== */}
       {subTab === 'formulas' && (
         <div className="space-y-6">
-          {/* Interactive Local pH Calculator */}
-          <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center">
-                  <Calculator className="w-5 h-5" />
-                </div>
-                <div>
-                  <h2 className="text-base font-bold text-slate-900">
-                    เครื่องคิดเลขคำนวณสมดุลกรด-เบสอัตโนมัติ (25°C)
-                  </h2>
-                  <p className="text-xs text-slate-500">
-                    คำนวณค่า pH, pOH, [H₃O⁺], [OH⁻] และแสดงวิธีแทนค่าสูตรทีละขั้นตอน
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-              {/* Inputs */}
-              <div className="lg:col-span-5 space-y-3.5 bg-slate-50 p-4 rounded-xl border border-slate-200">
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                    ประเภทสารละลายที่ต้องการคำนวณ:
-                  </label>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
-                    {[
-                      { id: 'strong_acid', label: 'กรดแก่' },
-                      { id: 'strong_base', label: 'เบสแก่' },
-                      { id: 'weak_acid', label: 'กรดอ่อน' },
-                      { id: 'weak_base', label: 'เบสอ่อน' },
-                      { id: 'buffer', label: 'บัฟเฟอร์กรด' },
-                    ].map((m) => (
-                      <button
-                        key={m.id}
-                        type="button"
-                        onClick={() => setCalcMode(m.id as CalcMode)}
-                        className={`py-1.5 px-2.5 rounded-lg text-xs font-bold border transition-all ${
-                          calcMode === m.id
-                            ? 'bg-[#0284C7] text-white border-[#0284C7]'
-                            : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
-                        }`}
-                      >
-                        {m.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      {calcMode === 'buffer'
-                        ? 'ความเข้มข้นกรดอ่อน [HA] (M)'
-                        : 'ความเข้มข้นเริ่มต้น C (M)'}
-                    </label>
-                    <input
-                      type="number"
-                      step="0.01"
-                      min="0.0001"
-                      value={concInput}
-                      onChange={(e) => setConcInput(e.target.value)}
-                      className="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 font-mono text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500"
-                    />
-                  </div>
-
-                  {(calcMode === 'weak_acid' || calcMode === 'weak_base') && (
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">
-                        ค่าคงที่ {calcMode === 'weak_acid' ? 'Kₐ' : 'K_b'} (เช่น{' '}
-                        <SciText text="1.8e-5" />)
-                      </label>
-                      <input
-                        type="text"
-                        value={kInput}
-                        onChange={(e) => setKInput(e.target.value)}
-                        className="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 font-mono text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500"
-                      />
-                    </div>
-                  )}
-
-                  {calcMode === 'buffer' && (
-                    <>
-                      <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1">
-                          ความเข้มข้นเกลือคู่เบส [A⁻] (M)
-                        </label>
-                        <input
-                          type="number"
-                          step="0.01"
-                          min="0.0001"
-                          value={conjSaltInput}
-                          onChange={(e) => setConjSaltInput(e.target.value)}
-                          className="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 font-mono text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500"
-                        />
-                      </div>
-                      <div className="sm:col-span-2">
-                        <label className="block text-xs font-semibold text-slate-700 mb-1">
-                          ค่า pKₐ ของกรดอ่อน
-                        </label>
-                        <input
-                          type="number"
-                          step="0.01"
-                          value={pkaInput}
-                          onChange={(e) => setPkaInput(e.target.value)}
-                          className="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 font-mono text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500"
-                        />
-                      </div>
-                    </>
-                  )}
-                </div>
-              </div>
-
-              {/* Output Readouts & Worked Steps */}
-              <div className="lg:col-span-7 flex flex-col justify-between gap-3">
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                  <div
-                    className="p-3 rounded-xl text-white shadow-sm"
-                    style={{ backgroundColor: getSemanticPhColor(calcResult.pH) }}
-                  >
-                    <div className="text-[11px] font-semibold opacity-90">ค่า pH</div>
-                    <div className="font-mono text-2xl font-bold mt-0.5">
-                      {calcResult.pH.toFixed(2)}
-                    </div>
-                  </div>
-                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                    <div className="text-[11px] font-semibold text-slate-500">ค่า pOH</div>
-                    <div className="font-mono text-2xl font-bold text-slate-900 mt-0.5">
-                      {calcResult.pOH.toFixed(2)}
-                    </div>
-                  </div>
-                  <div className="p-3 rounded-xl bg-red-50/60 border border-red-100">
-                    <div className="text-[11px] font-semibold text-red-800">[H₃O⁺] (M)</div>
-                    <div className="font-mono text-sm font-bold text-slate-900 mt-1.5">
-                      <SciNotation value={calcResult.h3o} />
-                    </div>
-                  </div>
-                  <div className="p-3 rounded-xl bg-blue-50/60 border border-blue-100">
-                    <div className="text-[11px] font-semibold text-blue-800">[OH⁻] (M)</div>
-                    <div className="font-mono text-sm font-bold text-slate-900 mt-1.5">
-                      <SciNotation value={calcResult.oh} />
-                    </div>
-                  </div>
-                </div>
-
-                <div className="p-3.5 rounded-xl bg-sky-50/80 border border-sky-200 space-y-1.5">
-                  <div className="text-xs font-bold text-sky-950 flex items-center gap-1.5">
-                    <BookOpen className="w-3.5 h-3.5 text-sky-700" />
-                    <span>ลำดับขั้นการคำนวณ:</span>
-                  </div>
-                  {calcResult.stepsThai.map((st, idx) => (
-                    <div key={idx} className="font-mono text-xs text-slate-800">
-                      {idx + 1}. <SciText text={st} />
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-
           {/* Complete Formula Cards Grid */}
           <div>
             <h3 className="text-base font-bold text-slate-900 mb-3">
