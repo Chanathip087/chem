@@ -1,5 +1,6 @@
 import React, {
   forwardRef,
+  startTransition,
   useCallback,
   useEffect,
   useImperativeHandle,
@@ -240,16 +241,23 @@ export const FormulaGraphView = forwardRef<FormulaGraphViewHandle>((_, ref) => {
     selectedIdRef.current = selectedNodeId;
   }, [selectedNodeId]);
 
+  const selectNode = useCallback((nodeId: string | null) => {
+    selectedIdRef.current = nodeId;
+    startTransition(() => {
+      setSelectedNodeId(nodeId);
+    });
+  }, []);
+
   // Escape key closes drawer
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        setSelectedNodeId(null);
+        selectNode(null);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  }, [selectNode]);
 
   const screenToWorld = useCallback((sx: number, sy: number) => {
     const { width, height } = sizeRef.current;
@@ -300,8 +308,8 @@ export const FormulaGraphView = forwardRef<FormulaGraphViewHandle>((_, ref) => {
   const handleReset = useCallback(() => {
     nodesRef.current = createInitialNodes();
     cameraRef.current = { x: 0, y: 0, scale: 1 };
-    setSelectedNodeId(null);
-  }, []);
+    selectNode(null);
+  }, [selectNode]);
 
   useImperativeHandle(
     ref,
@@ -315,7 +323,7 @@ export const FormulaGraphView = forwardRef<FormulaGraphViewHandle>((_, ref) => {
 
   // Jump to neighbor node from drawer backlink
   const handleSelectBacklink = useCallback((targetId: string) => {
-    setSelectedNodeId(targetId);
+    selectNode(targetId);
     const target = nodesRef.current.find((n) => n.id === targetId);
     if (target) {
       // Gently nudge camera so the jumped node is comfortably visible to the right of the drawer
@@ -324,7 +332,7 @@ export const FormulaGraphView = forwardRef<FormulaGraphViewHandle>((_, ref) => {
       cam.x = -target.x * cam.scale + drawerOffsetX;
       cam.y = -target.y * cam.scale;
     }
-  }, []);
+  }, [selectNode]);
 
   // Main Canvas ResizeObserver, Wheel Listener, Physics & Render Loop
   useEffect(() => {
@@ -768,9 +776,9 @@ export const FormulaGraphView = forwardRef<FormulaGraphViewHandle>((_, ref) => {
     const drag = dragStateRef.current;
 
     if (drag.mode === 'node' && drag.movedDist < 6 && drag.nodeId) {
-      setSelectedNodeId(drag.nodeId);
+      selectNode(drag.nodeId);
     } else if (drag.mode === 'pan' && drag.movedDist < 6) {
-      setSelectedNodeId(null);
+      selectNode(null);
     }
 
     if (activePointersRef.current.size === 0) {
@@ -849,7 +857,7 @@ export const FormulaGraphView = forwardRef<FormulaGraphViewHandle>((_, ref) => {
 
       {/* Left Slide-Out Note Drawer (Warm Editorial Lab) */}
       <aside
-        className={`absolute top-20 left-3 bottom-[68px] md:bottom-3 z-30 w-[calc(100%-24px)] max-w-[calc(100vw-24px)] sm:w-96 rounded-2xl bg-white/95 backdrop-blur-xl border border-[#E2DFD5] text-[#1C1917] shadow-xl flex flex-col overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`absolute top-20 left-3 bottom-[68px] md:bottom-3 z-30 w-[calc(100%-24px)] max-w-[calc(100vw-24px)] sm:w-96 rounded-2xl bg-white/95 backdrop-blur-xl border border-[#E2DFD5] text-[#1C1917] shadow-xl flex flex-col overflow-hidden transition-[transform,opacity,max-width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           selectedNode
             ? 'translate-x-0 opacity-100 pointer-events-auto'
             : '-translate-x-6 opacity-0 pointer-events-none'
@@ -881,7 +889,7 @@ export const FormulaGraphView = forwardRef<FormulaGraphViewHandle>((_, ref) => {
                 onPointerDown={(e) => e.stopPropagation()}
                 onClick={(e) => {
                   e.stopPropagation();
-                  setSelectedNodeId(null);
+                  selectNode(null);
                 }}
                 className="p-1.5 rounded-lg text-[#57534E] hover:text-[#1C1917] hover:bg-[#F4F3EE] transition-colors shrink-0"
                 aria-label="ปิดโน้ต"

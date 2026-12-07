@@ -29,7 +29,7 @@ function smoothStep(edge0: number, edge1: number, x: number): number {
   return t * t * (3 - 2 * t);
 }
 
-export const TheoryScene3D: React.FC<TheoryScene3DProps> = ({
+export const TheoryScene3D: React.FC<TheoryScene3DProps> = React.memo(({
   theory,
   subReaction,
   isPlaying,
@@ -839,4 +839,4 @@ export const TheoryScene3D: React.FC<TheoryScene3DProps> = ({
   }, [theory, subReaction]);
 
   return <div ref={containerRef} className="w-full h-full min-h-0 select-none" />;
-};
+});

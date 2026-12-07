@@ -101,7 +101,7 @@ function drawMeterScreen(ctx: CanvasRenderingContext2D, pH: number) {
   ctx.fillText('25°C', 184, 96);
 }
 
-export const SandboxScene3D: React.FC<SandboxScene3DProps> = ({
+export const SandboxScene3D: React.FC<SandboxScene3DProps> = React.memo(({
   chemical,
   equilibrium,
   indicatorVisual,
@@ -928,4 +928,4 @@ export const SandboxScene3D: React.FC<SandboxScene3DProps> = ({
   }, []);
 
   return <div ref={containerRef} className="w-full h-full min-h-0 select-none" />;
-};
+});

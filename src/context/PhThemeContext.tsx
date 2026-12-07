@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { ModuleId } from '../chemistry/types';
 
 export interface PhAccentPalette {
@@ -81,36 +81,68 @@ export const PhThemeProvider: React.FC<PhThemeProviderProps> = ({
   children,
 }) => {
   const [isPhReactive, setIsPhReactive] = useState<boolean>(true);
-  const [livePh, setLivePh] = useState<number | null>(null);
-
   const isLabModule = activeModule === 'sandbox' || activeModule === 'titration';
-  const isReactiveActive = isPhReactive && isLabModule && livePh !== null;
 
-  const palette = useMemo(() => {
-    if (!isReactiveActive || livePh === null) {
-      return DEFAULT_TEAL_ACCENT;
-    }
-    return getPhAccentPalette(livePh);
-  }, [isReactiveActive, livePh]);
+  const livePhRef = useRef<number | null>(null);
+  const isPhReactiveRef = useRef<boolean>(isPhReactive);
+  const isLabModuleRef = useRef<boolean>(isLabModule);
+  isPhReactiveRef.current = isPhReactive;
+  isLabModuleRef.current = isLabModule;
+
+  const [themeState, setThemeState] = useState<{
+    palette: PhAccentPalette;
+    isReactiveActive: boolean;
+  }>({
+    palette: DEFAULT_TEAL_ACCENT,
+    isReactiveActive: false,
+  });
+
+  const applyPaletteFromRefs = useCallback(() => {
+    const pH = livePhRef.current;
+    const nextReactiveActive = isPhReactiveRef.current && isLabModuleRef.current && pH !== null;
+    const nextPalette =
+      nextReactiveActive && pH !== null ? getPhAccentPalette(pH) : DEFAULT_TEAL_ACCENT;
+
+    const rootStyle = document.documentElement.style;
+    rootStyle.setProperty('--accent-color', nextPalette.color);
+    rootStyle.setProperty('--accent-soft', nextPalette.soft);
+
+    setThemeState((prev) => {
+      if (
+        prev.isReactiveActive === nextReactiveActive &&
+        prev.palette.color === nextPalette.color &&
+        prev.palette.soft === nextPalette.soft
+      ) {
+        return prev;
+      }
+      return { palette: nextPalette, isReactiveActive: nextReactiveActive };
+    });
+  }, []);
+
+  const setLivePh = useCallback(
+    (pH: number | null) => {
+      livePhRef.current = pH;
+      applyPaletteFromRefs();
+    },
+    [applyPaletteFromRefs]
+  );
 
   useEffect(() => {
-    const root = document.documentElement;
-    root.style.setProperty('--accent-color', palette.color);
-    root.style.setProperty('--accent-soft', palette.soft);
-  }, [palette.color, palette.soft]);
+    applyPaletteFromRefs();
+  }, [isPhReactive, isLabModule, applyPaletteFromRefs]);
 
   const value = useMemo<PhThemeContextValue>(
     () => ({
       isPhReactive,
       setIsPhReactive,
-      livePh,
+      livePh: livePhRef.current,
       setLivePh,
-      accentColor: palette.color,
-      accentSoft: palette.soft,
-      accentLabelThai: palette.labelThai,
-      isReactiveActive,
+      accentColor: themeState.palette.color,
+      accentSoft: themeState.palette.soft,
+      accentLabelThai: themeState.palette.labelThai,
+      isReactiveActive: themeState.isReactiveActive,
     }),
-    [isPhReactive, livePh, palette, isReactiveActive]
+    [isPhReactive, setLivePh, themeState]
   );
 
   return <PhThemeContext.Provider value={value}>{children}</PhThemeContext.Provider>;

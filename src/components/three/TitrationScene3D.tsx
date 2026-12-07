@@ -84,7 +84,7 @@ interface MicroIon {
   kind: 'analyte' | 'water' | 'excess';
 }
 
-export const TitrationScene3D: React.FC<TitrationScene3DProps> = ({
+export const TitrationScene3D: React.FC<TitrationScene3DProps> = React.memo(({
   presetId,
   dispensedVolumeMl,
   currentPoint,
@@ -713,4 +713,4 @@ export const TitrationScene3D: React.FC<TitrationScene3DProps> = ({
   }, []);
 
   return <div ref={containerRef} className="w-full h-full min-h-0 select-none" />;
-};
+});

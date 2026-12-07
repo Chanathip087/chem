@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { startTransition, useCallback, useState } from 'react';
 import { ModuleId } from './chemistry/types';
 import { Navbar } from './components/Navbar';
 import { PhThemeProvider } from './context/PhThemeContext';
@@ -9,20 +9,28 @@ import { Module4LearnQuiz } from './modules/Module4LearnQuiz';
 
 export const App: React.FC = () => {
   const [activeModule, setActiveModule] = useState<ModuleId>('theory');
+  const [renderedModule, setRenderedModule] = useState<ModuleId>('theory');
+
+  const handleSelectModule = useCallback((mod: ModuleId) => {
+    setActiveModule(mod);
+    startTransition(() => {
+      setRenderedModule(mod);
+    });
+  }, []);
 
   return (
-    <PhThemeProvider activeModule={activeModule}>
+    <PhThemeProvider activeModule={renderedModule}>
       <div className="min-h-screen flex flex-col bg-[#F4F3EE] text-[#1C1917]">
         <Navbar
           activeModule={activeModule}
-          onSelectModule={setActiveModule}
+          onSelectModule={handleSelectModule}
         />
 
         <main className="flex-1">
-          {activeModule === 'theory' && <Module1Theory />}
-          {activeModule === 'sandbox' && <Module2Sandbox />}
-          {activeModule === 'titration' && <Module3Titration />}
-          {activeModule === 'learn' && <Module4LearnQuiz />}
+          {renderedModule === 'theory' && <Module1Theory />}
+          {renderedModule === 'sandbox' && <Module2Sandbox />}
+          {renderedModule === 'titration' && <Module3Titration />}
+          {renderedModule === 'learn' && <Module4LearnQuiz />}
         </main>
       </div>
     </PhThemeProvider>

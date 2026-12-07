@@ -56,7 +56,7 @@ const NAV_TABS: NavTabItem[] = [
   },
 ];
 
-export const Navbar: React.FC<NavbarProps> = ({ activeModule, onSelectModule }) => {
+export const Navbar: React.FC<NavbarProps> = React.memo(({ activeModule, onSelectModule }) => {
   const { isPhReactive, setIsPhReactive, accentColor, accentSoft } = usePhTheme();
 
   const [isCompact, setIsCompact] = useState(false);
@@ -367,7 +367,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeModule, onSelectModule }) 
       className="fixed top-3.5 left-1/2 -translate-x-1/2 z-40 w-max max-w-[calc(100vw-24px)] flex flex-col items-center pointer-events-none"
     >
       {/* Floating Glass Dynamic Island Pill */}
-      <div className="pointer-events-auto w-max max-w-full rounded-full bg-white/85 backdrop-blur-xl border border-[#E2DFD5] shadow-[0_10px_30px_-8px_rgba(28,25,23,0.14)] px-2 sm:px-2.5 py-1.5 flex items-center gap-1.5 sm:gap-2 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]">
+      <div className="pointer-events-auto w-max max-w-full rounded-full bg-white/85 backdrop-blur-xl border border-[#E2DFD5] shadow-[0_10px_30px_-8px_rgba(28,25,23,0.14)] px-2 sm:px-2.5 py-1.5 flex items-center gap-1.5 sm:gap-2 transition-[transform,opacity,max-width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]">
         {/* 1. Left Brand Pill & Manual Compact Toggle */}
         <button
           type="button"
@@ -573,7 +573,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeModule, onSelectModule }) 
         role="menu"
         aria-label="เลือกโมดูลเคมีกรด-เบส"
         {...(!isMenuVisible ? ({ inert: '' } as React.HTMLAttributes<HTMLDivElement>) : {})}
-        className={`mt-2 w-[min(320px,calc(100vw-24px))] rounded-3xl bg-white/95 backdrop-blur-2xl border border-[#E2DFD5] shadow-[0_18px_40px_-10px_rgba(28,25,23,0.18)] p-2 origin-top transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`mt-2 w-[min(320px,calc(100vw-24px))] rounded-3xl bg-white/95 backdrop-blur-2xl border border-[#E2DFD5] shadow-[0_18px_40px_-10px_rgba(28,25,23,0.18)] p-2 origin-top transition-[transform,opacity,max-width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           isMenuVisible
             ? 'opacity-100 scale-100 translate-y-0 pointer-events-auto'
             : 'opacity-0 scale-95 -translate-y-2 pointer-events-none'
@@ -655,4 +655,4 @@ export const Navbar: React.FC<NavbarProps> = ({ activeModule, onSelectModule }) 
       </div>
     </header>
   );
-};
+});
