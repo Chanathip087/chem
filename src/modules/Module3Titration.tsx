@@ -145,10 +145,24 @@ export const Module3Titration: React.FC = () => {
     ]
   );
 
-  const indicatorVisual = useMemo(
-    () => getIndicatorVisual(indicatorId, currentPoint.pH),
-    [indicatorId, currentPoint.pH]
-  );
+  const indicatorVisual = useMemo(() => {
+    const base = getIndicatorVisual(indicatorId, currentPoint.pH);
+    if (currentPoint.neutralizedFraction <= 1) {
+      return base;
+    }
+    const excessRatio = Math.min(1, (currentPoint.neutralizedFraction - 1) / 0.5);
+    const factor = 1 - 0.35 * excessRatio;
+    const clean = base.hex.replace('#', '');
+    const r = Math.round(parseInt(clean.slice(0, 2), 16) * factor);
+    const g = Math.round(parseInt(clean.slice(2, 4), 16) * factor);
+    const b = Math.round(parseInt(clean.slice(4, 6), 16) * factor);
+    const darkenedHex = `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
+    return {
+      ...base,
+      hex: darkenedHex,
+      opacity: Math.min(0.95, base.opacity + 0.22 * excessRatio),
+    };
+  }, [indicatorId, currentPoint.pH, currentPoint.neutralizedFraction]);
 
   const indicatorFit = useMemo(
     () => evaluateIndicatorFit(presetId, indicatorId),
