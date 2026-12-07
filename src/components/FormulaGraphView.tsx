@@ -264,19 +264,16 @@ export const FormulaGraphView = forwardRef<FormulaGraphViewHandle>((_, ref) => {
     (sx: number, sy: number): SimNode | null => {
       const world = screenToWorld(sx, sy);
       const hitRadius = Math.max(16 / cameraRef.current.scale, 12);
-      let closest: SimNode | null = null;
-      let bestDistSq = hitRadius * hitRadius;
-
-      for (const node of nodesRef.current) {
+      for (let i = nodesRef.current.length - 1; i >= 0; i--) {
+        const node = nodesRef.current[i];
         const dx = world.x - node.x;
         const dy = world.y - node.y;
         const distSq = dx * dx + dy * dy;
-        if (distSq <= bestDistSq) {
-          bestDistSq = distSq;
-          closest = node;
+        if (distSq <= hitRadius * hitRadius) {
+          return node;
         }
       }
-      return closest;
+      return null;
     },
     [screenToWorld]
   );
@@ -616,7 +613,6 @@ export const FormulaGraphView = forwardRef<FormulaGraphViewHandle>((_, ref) => {
     if (e.button === 2) return; // Ignore right-click
     const canvas = canvasRef.current;
     if (!canvas) return;
-    canvas.setPointerCapture(e.pointerId);
 
     const rect = canvas.getBoundingClientRect();
     const sx = e.clientX - rect.left;
@@ -692,6 +688,9 @@ export const FormulaGraphView = forwardRef<FormulaGraphViewHandle>((_, ref) => {
 
     // 2-Finger Pinch-to-Zoom & Pan
     if (drag.mode === 'pinch' && activePointersRef.current.size === 2) {
+      if (!canvas.hasPointerCapture(e.pointerId)) {
+        canvas.setPointerCapture(e.pointerId);
+      }
       const pts = Array.from(activePointersRef.current.values());
       const dist = Math.max(10, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
       const midX = (pts[0].x + pts[1].x) / 2;
@@ -717,13 +716,19 @@ export const FormulaGraphView = forwardRef<FormulaGraphViewHandle>((_, ref) => {
       drag.lastScreenX = sx;
       drag.lastScreenY = sy;
 
-      const world = screenToWorld(sx, sy);
-      const node = nodesRef.current.find((n) => n.id === drag.nodeId);
-      if (node) {
-        node.x = world.x;
-        node.y = world.y;
-        node.vx = 0;
-        node.vy = 0;
+      if (drag.movedDist >= 6 && !canvas.hasPointerCapture(e.pointerId)) {
+        canvas.setPointerCapture(e.pointerId);
+      }
+
+      if (drag.movedDist >= 6) {
+        const world = screenToWorld(sx, sy);
+        const node = nodesRef.current.find((n) => n.id === drag.nodeId);
+        if (node) {
+          node.x = world.x;
+          node.y = world.y;
+          node.vx = 0;
+          node.vy = 0;
+        }
       }
       return;
     }
@@ -736,8 +741,14 @@ export const FormulaGraphView = forwardRef<FormulaGraphViewHandle>((_, ref) => {
       drag.lastScreenX = sx;
       drag.lastScreenY = sy;
 
-      cameraRef.current.x += dx;
-      cameraRef.current.y += dy;
+      if (drag.movedDist >= 6 && !canvas.hasPointerCapture(e.pointerId)) {
+        canvas.setPointerCapture(e.pointerId);
+      }
+
+      if (drag.movedDist >= 6) {
+        cameraRef.current.x += dx;
+        cameraRef.current.y += dy;
+      }
       return;
     }
 
@@ -838,7 +849,7 @@ export const FormulaGraphView = forwardRef<FormulaGraphViewHandle>((_, ref) => {
 
       {/* Left Slide-Out Note Drawer (Warm Editorial Lab) */}
       <aside
-        className={`absolute top-20 left-3 bottom-3 z-20 w-[calc(100%-24px)] sm:w-96 rounded-2xl bg-white/95 backdrop-blur-xl border border-[#E2DFD5] text-[#1C1917] shadow-xl flex flex-col overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`absolute top-20 left-3 bottom-[68px] md:bottom-3 z-30 w-[calc(100%-24px)] max-w-[calc(100vw-24px)] sm:w-96 rounded-2xl bg-white/95 backdrop-blur-xl border border-[#E2DFD5] text-[#1C1917] shadow-xl flex flex-col overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           selectedNode
             ? 'translate-x-0 opacity-100 pointer-events-auto'
             : '-translate-x-6 opacity-0 pointer-events-none'
@@ -867,7 +878,11 @@ export const FormulaGraphView = forwardRef<FormulaGraphViewHandle>((_, ref) => {
               </div>
               <button
                 type="button"
-                onClick={() => setSelectedNodeId(null)}
+                onPointerDown={(e) => e.stopPropagation()}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSelectedNodeId(null);
+                }}
                 className="p-1.5 rounded-lg text-[#57534E] hover:text-[#1C1917] hover:bg-[#F4F3EE] transition-colors shrink-0"
                 aria-label="ปิดโน้ต"
               >

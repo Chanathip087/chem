@@ -588,7 +588,7 @@ export const Module2Sandbox: React.FC = () => {
   return (
     <div className="w-full px-3 sm:px-4 py-2">
       <div
-        className="relative w-full h-[calc(100vh-16px)] min-h-[520px] bg-white rounded-2xl border overflow-hidden flex flex-col transition-all duration-500"
+        className="relative w-full h-[calc(100vh-16px)] min-h-[360px] md:min-h-[520px] bg-white rounded-2xl border overflow-hidden flex flex-col transition-all duration-500"
         style={{
           borderColor: '#E2DFD5',
           boxShadow: `0 0 0 1px ${accentSoft}, 0 14px 36px -12px ${accentSoft}, 0 2px 6px rgba(28, 25, 23, 0.06)`,
@@ -634,45 +634,6 @@ export const Module2Sandbox: React.FC = () => {
                 <span>จุ่มกระดาษลิตมัส</span>
               </button>
             </div>
-
-            {/* Prominent View Mode Switch (Macro vs Particle X-Ray) + Camera Reset (Desktop top HUD) */}
-            <div className="hidden md:flex items-center gap-2 pointer-events-auto">
-              <div className="bg-[#ECEAE2]/95 backdrop-blur-md p-1 rounded-xl border border-[#E2DFD5] shadow-sm flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={() => setIsXRayMode(false)}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                    !isXRayMode
-                      ? 'bg-[#1C1917] text-white shadow-sm'
-                      : 'text-[#57534E] hover:text-[#1C1917]'
-                  }`}
-                >
-                  <Beaker className="w-3.5 h-3.5" />
-                  <span>โหมดโต๊ะแล็บ</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIsXRayMode(true)}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                    isXRayMode
-                      ? 'bg-[#1C1917] text-white shadow-sm'
-                      : 'text-[#57534E] hover:text-[#1C1917]'
-                  }`}
-                >
-                  <Microscope className="w-3.5 h-3.5" />
-                  <span>โหมดซูมอนุภาค 3D</span>
-                </button>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setResetCamTrigger((c) => c + 1)}
-                className="p-2 rounded-xl bg-white/95 hover:bg-white text-[#1C1917] border border-[#E2DFD5] shadow-sm transition-colors"
-                title="รีเซ็ตมุมกล้อง"
-              >
-                <Video className="w-4 h-4 transition-colors duration-500" style={{ color: accentColor }} />
-              </button>
-            </div>
           </div>
 
         {/* 3D Canvas */}
@@ -687,6 +648,45 @@ export const Module2Sandbox: React.FC = () => {
             dropBurst={dropBurst}
             resetCameraTrigger={resetCamTrigger}
           />
+
+          {/* Prominent View Mode Switch (Macro vs Particle X-Ray) + Camera Reset (Desktop bottom-right) */}
+          <div className="hidden md:flex items-center gap-2 pointer-events-auto absolute bottom-3 right-3 z-10">
+            <div className="bg-[#ECEAE2]/95 backdrop-blur-md p-1 rounded-xl border border-[#E2DFD5] shadow-sm flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => setIsXRayMode(false)}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                  !isXRayMode
+                    ? 'bg-[#1C1917] text-white shadow-sm'
+                    : 'text-[#57534E] hover:text-[#1C1917]'
+                }`}
+              >
+                <Beaker className="w-3.5 h-3.5" />
+                <span>โหมดโต๊ะแล็บ</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsXRayMode(true)}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                  isXRayMode
+                    ? 'bg-[#1C1917] text-white shadow-sm'
+                    : 'text-[#57534E] hover:text-[#1C1917]'
+                }`}
+              >
+                <Microscope className="w-3.5 h-3.5" />
+                <span>โหมดซูมอนุภาค 3D</span>
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setResetCamTrigger((c) => c + 1)}
+              className="p-2 rounded-xl bg-white/95 hover:bg-white text-[#1C1917] border border-[#E2DFD5] shadow-sm transition-colors"
+              title="รีเซ็ตมุมกล้อง"
+            >
+              <Video className="w-4 h-4 transition-colors duration-500" style={{ color: accentColor }} />
+            </button>
+          </div>
         </div>
 
         {/* Mobile Bottom Action Controls (moved from top HUD on < md) */}

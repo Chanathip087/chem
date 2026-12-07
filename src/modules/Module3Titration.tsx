@@ -768,7 +768,7 @@ export const Module3Titration: React.FC = () => {
   return (
     <div className="w-full px-3 sm:px-4 py-2">
       <div
-        className="relative w-full h-[calc(100vh-16px)] min-h-[520px] bg-white rounded-2xl border border-[#E2DFD5] shadow-sm overflow-hidden flex flex-col transition-all duration-500"
+        className="relative w-full h-[calc(100vh-16px)] min-h-[360px] md:min-h-[520px] bg-white rounded-2xl border border-[#E2DFD5] shadow-sm overflow-hidden flex flex-col transition-all duration-500"
         style={{
           boxShadow: `0 0 0 1px ${accentSoft}, 0 14px 36px -12px ${accentSoft}, 0 2px 6px rgba(28, 25, 23, 0.06)`,
         }}
@@ -816,8 +816,22 @@ export const Module3Titration: React.FC = () => {
             </div>
           </div>
 
-          {/* Macro vs Micro Neutralization View Toggle (Desktop top HUD) */}
-          <div className="hidden md:flex items-center gap-2 pointer-events-auto">
+        </div>
+
+        {/* 3D Titration Canvas */}
+        <div className="flex-1 w-full relative min-h-0">
+          <TitrationScene3D
+            presetId={presetId}
+            dispensedVolumeMl={dispensedVolumeMl}
+            currentPoint={currentPoint}
+            indicatorVisual={indicatorVisual}
+            isDripping={isDripping}
+            isMicroView={isMicroView}
+            resetCameraTrigger={resetCamTrigger}
+          />
+
+          {/* Macro vs Micro Neutralization View Toggle + Camera Reset (Desktop bottom-right) */}
+          <div className="hidden md:flex items-center gap-2 pointer-events-auto absolute bottom-3 right-3 z-10">
             <div className="bg-[#ECEAE2]/95 backdrop-blur-md p-1 rounded-xl border border-[#E2DFD5] shadow-sm flex items-center gap-1">
               <button
                 type="button"
@@ -858,19 +872,6 @@ export const Module3Titration: React.FC = () => {
               />
             </button>
           </div>
-        </div>
-
-        {/* 3D Titration Canvas */}
-        <div className="flex-1 w-full relative min-h-0">
-          <TitrationScene3D
-            presetId={presetId}
-            dispensedVolumeMl={dispensedVolumeMl}
-            currentPoint={currentPoint}
-            indicatorVisual={indicatorVisual}
-            isDripping={isDripping}
-            isMicroView={isMicroView}
-            resetCameraTrigger={resetCamTrigger}
-          />
         </div>
 
         {/* Mobile Bottom Action Controls (moved from top HUD on < md) */}

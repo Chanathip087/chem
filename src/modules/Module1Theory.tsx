@@ -338,7 +338,7 @@ export const Module1Theory: React.FC = () => {
 
   return (
     <div className="w-full px-3 sm:px-4 py-2">
-      <div className="relative w-full h-[calc(100vh-16px)] min-h-[520px] bg-white rounded-2xl border border-[#E2DFD5] shadow-sm overflow-hidden flex flex-col">
+      <div className="relative w-full h-[calc(100vh-16px)] min-h-[360px] md:min-h-[520px] bg-white rounded-2xl border border-[#E2DFD5] shadow-sm overflow-hidden flex flex-col">
         {/* Top Floating HUD */}
         <div className="absolute top-20 left-3 right-3 z-10 flex flex-wrap items-start justify-between gap-2 pointer-events-none">
           <div className="bg-white/95 backdrop-blur-md p-2.5 sm:px-3.5 sm:py-2 rounded-xl border border-[#E2DFD5] shadow-sm pointer-events-auto max-w-full">
@@ -353,7 +353,21 @@ export const Module1Theory: React.FC = () => {
             </div>
           </div>
 
-          <div className="hidden md:flex items-center gap-2 pointer-events-auto">
+        </div>
+
+        {/* 3D Canvas */}
+        <div className="flex-1 w-full relative min-h-0">
+          <TheoryScene3D
+            theory={activeTheory}
+            subReaction={currentReaction.key}
+            isPlaying={isPlaying}
+            replayTrigger={replayTrigger}
+            showConjugatePairs={showConjugatePairs}
+            resetCameraTrigger={resetCamTrigger}
+          />
+
+          {/* Desktop Bottom-Right Camera & Overlay Controls */}
+          <div className="hidden md:flex items-center gap-2 pointer-events-auto absolute bottom-3 right-3 z-10">
             {activeTheory === 'bronsted' && (
               <button
                 type="button"
@@ -378,18 +392,6 @@ export const Module1Theory: React.FC = () => {
               <span>รีเซ็ตมุมกล้อง</span>
             </button>
           </div>
-        </div>
-
-        {/* 3D Canvas */}
-        <div className="flex-1 w-full relative min-h-0">
-          <TheoryScene3D
-            theory={activeTheory}
-            subReaction={currentReaction.key}
-            isPlaying={isPlaying}
-            replayTrigger={replayTrigger}
-            showConjugatePairs={showConjugatePairs}
-            resetCameraTrigger={resetCamTrigger}
-          />
         </div>
 
         {/* Mobile Bottom Action Controls (moved from top HUD on < md) */}

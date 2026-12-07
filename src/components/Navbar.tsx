@@ -364,10 +364,10 @@ export const Navbar: React.FC<NavbarProps> = ({ activeModule, onSelectModule }) 
   return (
     <header
       ref={islandRootRef}
-      className="fixed top-3.5 left-1/2 -translate-x-1/2 z-40 w-max max-w-[calc(100vw-24px)] flex flex-col items-center"
+      className="fixed top-3.5 left-1/2 -translate-x-1/2 z-40 w-max max-w-[calc(100vw-24px)] flex flex-col items-center pointer-events-none"
     >
       {/* Floating Glass Dynamic Island Pill */}
-      <div className="w-max max-w-full rounded-full bg-white/85 backdrop-blur-xl border border-[#E2DFD5] shadow-[0_10px_30px_-8px_rgba(28,25,23,0.14)] px-2 sm:px-2.5 py-1.5 flex items-center gap-1.5 sm:gap-2 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]">
+      <div className="pointer-events-auto w-max max-w-full rounded-full bg-white/85 backdrop-blur-xl border border-[#E2DFD5] shadow-[0_10px_30px_-8px_rgba(28,25,23,0.14)] px-2 sm:px-2.5 py-1.5 flex items-center gap-1.5 sm:gap-2 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]">
         {/* 1. Left Brand Pill & Manual Compact Toggle */}
         <button
           type="button"

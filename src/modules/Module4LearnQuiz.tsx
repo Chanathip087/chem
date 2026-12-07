@@ -330,7 +330,7 @@ export const Module4LearnQuiz: React.FC = () => {
 
   return (
     <div className="w-full px-3 sm:px-4 py-2">
-      <div className="relative w-full h-[calc(100vh-16px)] min-h-[520px] rounded-2xl border border-[#D6D2C4] shadow-md overflow-hidden">
+      <div className="relative w-full h-[calc(100vh-16px)] min-h-[360px] md:min-h-[520px] rounded-2xl border border-[#D6D2C4] shadow-md overflow-hidden">
         {/* Full-bleed Obsidian 2D Graph View — never unmounted */}
         <div className="w-full h-full">
           <FormulaGraphView ref={graphRef} />
