@@ -74,7 +74,7 @@ export const TheoryScene3D: React.FC<TheoryScene3DProps> = React.memo(({
     const scene = new THREE.Scene();
     setupLabEnvironment(scene, -1.65);
 
-    const baseFov = 42;
+    const baseFov = 60;
     const camera = new THREE.PerspectiveCamera(
       getResponsiveFov(baseFov, width, height),
       width / height,
@@ -135,7 +135,7 @@ export const TheoryScene3D: React.FC<TheoryScene3DProps> = React.memo(({
     scene.add(stageGroup);
 
     // Dynamic update callback per frame
-    let updateFrame: (dt: number, elapsed: number) => void = () => {};
+    let updateFrame: (dt: number, elapsed: number) => void = () => { };
 
     // =========================================================================
     // CASE 1: ARRHENIUS
